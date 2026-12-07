@@ -10,13 +10,13 @@
   "scope": "/",
   "icons": [
     {
-      "src": "/public/icon-192x192.png",
+      "src": "/public/favicon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/public/icon-512x512.png",
+      "src": "/public/favicon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -34,7 +34,7 @@
       "url": "/?action=new",
       "icons": [
         {
-          "src": "/public/icon-192x192.png",
+          "src": "/public/favicon.png",
           "sizes": "192x192"
         }
       ]
@@ -46,7 +46,7 @@
       "url": "/?tab=schedule",
       "icons": [
         {
-          "src": "/public/icon-192x192.png",
+          "src": "/public/favicon.png",
           "sizes": "192x192"
         }
       ]

@@ -15,6 +15,7 @@
     
     <!-- Icons -->
     <link rel="icon" href="public/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="public/favicon.png">
     <link rel="apple-touch-icon" href="public/icon-192x192.png">
     <link rel="manifest" href="manifest.json">
     <!-- FontAwesome -->
@@ -30,6 +31,9 @@
 
     <div class="app-container" id="app">
         <div class="top-actions">
+            <button id="cloudSyncBtn" class="top-btn" title="Cloud Sync (Push / Pull)">
+                <i class="fa-solid fa-cloud"></i>
+            </button>
             <button id="searchToggleBtn" class="top-btn" title="Toggle Search">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
@@ -336,6 +340,7 @@
 
     <script src="todo.js"></script>
     <script src="schedule.js"></script>
+    <script src="sync.js"></script>
     
     <!-- PWA Service Worker Registration -->
     <script>

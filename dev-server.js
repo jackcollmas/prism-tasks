@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import planHandler from './api/plan.js';
+import syncHandler from './api/sync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 3000;
@@ -36,7 +37,8 @@ const MIME = {
 const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
-  if (urlPath === '/api/plan') {
+  if (urlPath === '/api/plan' || urlPath === '/api/sync') {
+    const handler = urlPath === '/api/sync' ? syncHandler : planHandler;
     let raw = '';
     req.on('data', chunk => { raw += chunk; });
     req.on('end', async () => {
@@ -58,7 +60,7 @@ const server = http.createServer(async (req, res) => {
           res.end();
         }
       };
-      await planHandler(req, mockRes);
+      await handler(req, mockRes);
     });
     return;
   }
