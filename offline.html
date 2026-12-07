@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Prism Tasks</title>
+    <style>
+        :root {
+            --theme-red: #ff3b30;
+            --theme-orange: #ff9500;
+            --theme-yellow: #ffcc00;
+            --theme-green: #28cd41;
+            --theme-blue: #007aff;
+            --theme-indigo: #5856d6;
+            --bg-color: #121212;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .offline-container {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .rainbow-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: -webkit-linear-gradient(0deg, var(--theme-red), var(--theme-orange), var(--theme-yellow), var(--theme-green), var(--theme-blue), var(--theme-indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--theme-blue) 0%, var(--theme-indigo) 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .retry-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .retry-btn:active {
+            transform: scale(0.95);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .status.online {
+            background: rgba(40, 205, 65, 0.1);
+            color: var(--theme-green);
+            border: 1px solid var(--theme-green);
+        }
+
+        .status.offline {
+            background: rgba(255, 59, 48, 0.1);
+            color: var(--theme-red);
+            border: 1px solid var(--theme-red);
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="rainbow-icon">📡</div>
+        <h1>You're Offline</h1>
+        <p>
+            It looks like you've lost your internet connection. 
+            Don't worry - your tasks are safe and will sync when you're back online.
+        </p>
+        <button class="retry-btn" onclick="location.reload()">
+            Try Again
+        </button>
+        <div class="status offline" id="status">
+            🔴 No connection
+        </div>
+    </div>
+
+    <script>
+        // Monitor connection status
+        function updateStatus() {
+            const status = document.getElementById('status');
+            if (navigator.onLine) {
+                status.className = 'status online';
+                status.textContent = '✅ Connection restored!';
+                setTimeout(() => {
+                    location.href = '/';
+                }, 1000);
+            } else {
+                status.className = 'status offline';
+                status.textContent = '🔴 No connection';
+            }
+        }
+
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+
+        // Check status immediately
+        updateStatus();
+
+        // Auto-retry every 5 seconds
+        setInterval(() => {
+            if (navigator.onLine) {
+                location.href = '/';
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

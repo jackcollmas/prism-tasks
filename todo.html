@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Prism Tasks</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Organize your life, colorfully. A powerful task management app with projects, priorities, and scheduling.">
+    <meta name="theme-color" content="#ff3b30">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Prism Tasks">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Icons -->
+    <link rel="icon" href="public/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="public/icon-192x192.png">
+    <link rel="manifest" href="manifest.json">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Uncommon Font: Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="todo.css">
+    <link rel="stylesheet" href="schedule.css">
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <div class="top-actions">
+            <button id="searchToggleBtn" class="top-btn" title="Toggle Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button id="recurringBtn" class="top-btn" title="Recurring Tasks">
+                <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <button id="notesBtn" class="top-btn" title="Notes">
+                <i class="fa-solid fa-note-sticky"></i>
+                <span id="notesBadge" class="notes-badge" style="display: none;"></span>
+            </button>
+            <button id="importBtn" class="top-btn" title="Import Data">
+                <i class="fa-solid fa-file-import"></i>
+            </button>
+            <button id="manageProjectsBtn" class="top-btn" title="Manage Projects">
+                <i class="fa-solid fa-folder-tree"></i>
+            </button>
+            <button id="resetBtn" class="top-btn" title="Reset Data">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="backupBtn" class="top-btn" title="Backup Data">
+                <i class="fa-solid fa-download"></i>
+            </button>
+            <button id="copyBtn" class="top-btn" title="Copy to Clipboard">
+                <i class="fa-solid fa-copy"></i>
+            </button>
+        </div>
+
+        <div class="header">
+            <div class="profile-bar">
+                <div class="profile-selector-wrapper">
+                    <button id="profileSelectorBtn" class="profile-btn" title="Switch Account / Workspace">
+                        <span id="profileDot" class="profile-color-dot" style="background: var(--theme-blue);"></span>
+                        <span id="currentProfileName">Personal</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
+                    </button>
+                    <div id="profileDropdown" class="profile-dropdown">
+                        <div class="profile-dropdown-header">ACCOUNTS / WORKSPACES</div>
+                        <div id="profileList" class="profile-list-items"></div>
+                        <div class="profile-dropdown-footer">
+                            <button id="openNewProfileModalBtn" class="profile-action-btn">
+                                <i class="fa-solid fa-plus"></i> New Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color Palette Dropdown on the right edge -->
+                <div class="profile-color-picker-wrapper">
+                    <button id="profileColorBtn" class="profile-color-btn" title="Change Account Tag Color">
+                        <i class="fa-solid fa-palette"></i>
+                    </button>
+                    <div id="profileColorDropdown" class="profile-color-dropdown">
+                        <div class="color-picker-header">TAG COLOR</div>
+                        <div class="color-swatches" id="colorSwatches">
+                            <!-- Populated with theme colors -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h1><i class="fa-solid fa-layer-group"></i> Prism Tasks</h1>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Organize your life, colorfully.</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="normal">
+                <i class="fa-solid fa-inbox"></i> Normal
+            </button>
+            <button class="tab-btn" data-tab="pending">
+                <i class="fa-solid fa-hourglass-half"></i> Pending
+            </button>
+            <button class="tab-btn" data-tab="completed">
+                <i class="fa-solid fa-check-double"></i> Completed
+            </button>
+            <button class="tab-btn" data-tab="history">
+                <i class="fa-solid fa-clock-rotate-left"></i> History
+            </button>
+            <button class="tab-btn" data-tab="archive">
+                <i class="fa-solid fa-box-archive"></i> Archive
+            </button>
+            <button class="tab-btn" data-tab="schedule">
+                <i class="fa-solid fa-calendar-day"></i> Schedule
+            </button>
+        </div>
+
+        <div class="search-section" id="searchSection" style="display: none;">
+            <input type="text" id="searchInput" placeholder="Search tasks...">
+            <button class="clear-search-btn" id="clearSearchBtn" title="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="input-section" id="inputSection">
+            <select id="tagSelect" title="Task Tag">
+                <option value="FEAT">FEAT</option>
+                <option value="FIX">FIX</option>
+                <option value="BOOST">BOOST</option>
+            </select>
+            <input type="text" id="todoInput" placeholder="What needs to be done?">
+            <div class="priority-btns" title="Set priority">
+                <button class="priority-dot" data-p="critical" id="pCritical"></button>
+                <button class="priority-dot" data-p="high"   id="pHigh"></button>
+                <button class="priority-dot selected" data-p="medium" id="pMedium"></button>
+                <button class="priority-dot" data-p="low"    id="pLow"></button>
+            </div>
+            
+            <div class="sort-wrapper">
+                <button class="sort-btn" id="sortBtn" title="Sort options">
+                    <i class="fa-solid fa-arrow-down-short-wide"></i>
+                </button>
+                <div class="sort-dropdown" id="sortDropdown">
+                    <button class="sort-option selected" data-sort="newest">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i> Newest First
+                    </button>
+                    <button class="sort-option" data-sort="oldest">
+                        <i class="fa-solid fa-arrow-up-short-wide"></i> Oldest First
+                    </button>
+                    <button class="sort-option" data-sort="priority">
+                        <i class="fa-solid fa-fire"></i> Priority
+                    </button>
+                    <div style="height: 1px; background-color: var(--border-color); margin: 5px 0;"></div>
+                    <div style="padding: 4px 14px; font-size: 0.7rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.5px;">FILTER BY PROJECT</div>
+                    <div id="filterProjectList"></div>
+                </div>
+            </div>
+
+            <div class="sort-wrapper">
+                <button class="sort-btn" id="projectBtn" title="Assign Project to New Task">
+                    <i class="fa-solid fa-hashtag"></i>
+                </button>
+                <div class="sort-dropdown" id="projectDropdown">
+                    <button class="new-project-option selected" data-project="none">No Project</button>
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <button class="add-btn" id="addBtn"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <div class="list-section" id="listSection">
+            <div class="empty-state" id="emptyState">
+                <i class="fa-solid fa-ghost"></i>
+                <p>Nothing here yet.</p>
+            </div>
+        </div>
+        <div id="scheduleView" style="display: none;"></div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fa-solid fa-file-import" style="color: var(--theme-green);"></i> Import Tasks</h3>
+            <p>Paste your previously copied tasks below.<br>This will add to your current list.</p>
+            <textarea id="importText" rows="6" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 20px; font-family: 'Space Mono', monospace; outline: none; resize: vertical;" placeholder="[] [~MED] [FEAT] Buy Milk
+[?] [!HIGH] [FIX] Read Book
+[x] [LOW] [BOOST] Pay Bills
+
+--- NOTES ---
+[N] 1700000000000 | Remember to call mom"></textarea>
+            <div class="modal-actions">
+                <button id="cancelImport" class="modal-btn cancel">Cancel</button>
+                <button id="confirmImport" class="modal-btn" style="background: var(--theme-green); color: white;">Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal (Reset) -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--theme-red);"></i> Wipe Everything?</h3>
+            <p>This will permanently delete all your tasks.<br>This cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="cancelReset" class="modal-btn cancel">Cancel</button>
+                <button id="confirmReset" class="modal-btn confirm">Yes, obliterate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3><i class="fa-solid fa-pen" style="color: var(--theme-blue);"></i> Edit Task</h3>
+            <input type="text" id="editText" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin: 15px 0 10px; font-size: 1rem; outline: none;">
+            
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 5px;">Tag</label>
+                <select id="editTagSelect" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: 'Space Mono', monospace; outline: none;">
+                    <option value="FEAT">FEAT</option>
+                    <option value="FIX">FIX</option>
+                    <option value="BOOST">BOOST</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 5px;">Project</label>
+                <select id="editProjectSelect" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: 'Space Mono', monospace; outline: none;">
+                    <option value="">No Project</option>
+                </select>
+            </div>
+
+            <div class="edit-priority-row">
+                <span>Priority</span>
+                <button class="priority-dot" data-ep="critical" id="epCritical"></button>
+                <button class="priority-dot" data-ep="high"   id="epHigh"></button>
+                <button class="priority-dot" data-ep="medium" id="epMedium"></button>
+                <button class="priority-dot" data-ep="low"    id="epLow"></button>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelEdit" class="modal-btn cancel">Cancel</button>
+                <button id="confirmEdit" class="modal-btn" style="background: var(--theme-blue); color: white;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Modal -->
+    <div id="projectsModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3><i class="fa-solid fa-folder-tree" style="color: var(--theme-blue);"></i> Manage Projects</h3>
+            <div style="display: flex; gap: 10px; margin: 20px 0;">
+                <input type="text" id="newProjectInput" value="#" placeholder="e.g. #frontend" style="flex: 1; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-size: 1rem; outline: none;">
+                <button id="addProjectBtn" class="modal-btn" style="background: var(--theme-blue); color: white;">Add</button>
+            </div>
+            <div id="projectList" style="max-height: 250px; overflow-y: auto; text-align: left; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                <!-- Dynamically populated project items -->
+            </div>
+            <div class="modal-actions">
+                <button id="closeProjectsModal" class="modal-btn cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Modal -->
+    <div id="notesModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3><i class="fa-solid fa-note-sticky" style="color: var(--theme-yellow);"></i> Notes</h3>
+            <textarea id="newNoteText" rows="4" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-family: 'Space Mono', monospace; outline: none; resize: vertical;" placeholder="Type a new note here..."></textarea>
+            <button id="addNoteBtn" class="modal-btn" style="background: var(--theme-yellow); color: #000; width: 100%; margin-bottom: 20px;">Add Note</button>
+            <div id="notesList" style="max-height: 250px; overflow-y: auto; text-align: left; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <!-- Dynamically populated notes -->
+            </div>
+            <div class="modal-actions" style="margin-top: 20px;">
+                <button id="closeNotesModal" class="modal-btn cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account / Workspace Modal -->
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 440px;">
+            <h3 id="profileModalTitle"><i class="fa-solid fa-circle-user" style="color: var(--theme-blue);"></i> New Account</h3>
+            <div style="margin: 20px 0;">
+                <input type="text" id="profileNameInput" placeholder="Account name (e.g. Work, Me, Client X)" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-size: 1rem; outline: none; box-sizing: border-box;">
+            </div>
+            <div class="modal-actions">
+                <button id="cancelProfileBtn" class="modal-btn cancel">Cancel</button>
+                <button id="saveProfileBtn" class="modal-btn" style="background: var(--theme-blue); color: white;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recurring Tasks Modal -->
+    <div id="recurringModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 480px;">
+            <h3><i class="fa-solid fa-arrows-rotate" style="color: var(--theme-orange);"></i> Recurring Tasks</h3>
+            <p style="margin-bottom: 15px;">Repeats on a schedule. Each new period drops a fresh task into this account's Normal list, piling up until you clear it.</p>
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <input type="text" id="recurringTextInput" placeholder="e.g. Drink water" style="flex: 1; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-family: 'Space Mono', monospace; outline: none; box-sizing: border-box;">
+                <select id="recurringFreqSelect" title="How often" style="background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-family: 'Space Mono', monospace; outline: none;">
+                    <option value="daily">Daily</option>
+                    <option value="weekly" selected>Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <select id="recurringTagSelect" title="Task Tag" style="background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: 'Space Mono', monospace; outline: none;">
+                    <option value="FEAT">FEAT</option>
+                    <option value="FIX">FIX</option>
+                    <option value="BOOST">BOOST</option>
+                </select>
+                <div class="priority-btns" id="recurringPriorityBtns" title="Set priority">
+                    <button class="priority-dot" data-ep="critical"></button>
+                    <button class="priority-dot" data-ep="high"></button>
+                    <button class="priority-dot selected" data-ep="medium"></button>
+                    <button class="priority-dot" data-ep="low"></button>
+                </div>
+                <select id="recurringProjectSelect" title="Project" style="flex: 1; min-width: 120px; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: 'Space Mono', monospace; outline: none;">
+                    <option value="">No Project</option>
+                </select>
+            </div>
+            <button id="addRecurringBtn" class="modal-btn" style="background: var(--theme-orange); color: #000; width: 100%; margin-bottom: 20px;">
+                <i class="fa-solid fa-plus"></i> Add Recurring Task
+            </button>
+            <div style="text-align: left; font-size: 0.72rem; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 8px;">ACTIVE SERIES</div>
+            <div id="recurringList" style="max-height: 220px; overflow-y: auto; text-align: left; border: 1px solid var(--border-color); border-radius: 8px; padding: 6px;">
+                <!-- Dynamically populated recurring tasks -->
+            </div>
+            <div class="modal-actions" style="margin-top: 20px;">
+                <button id="closeRecurringModal" class="modal-btn cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="copyToast" class="toast">Copied to clipboard!</div>
+
+    <script src="todo.js"></script>
+    <script src="schedule.js"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('✓ Service Worker registered successfully:', registration.scope);
+                        
+                        // Check for updates periodically
+                        setInterval(() => {
+                            registration.update();
+                        }, 60000); // Check every minute
+                    })
+                    .catch(error => {
+                        console.log('✗ Service Worker registration failed:', error);
+                    });
+            });
+
+            // Handle service worker updates
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                console.log('Service Worker updated, reloading page...');
+                window.location.reload();
+            });
+        }
+
+        // Handle app installation prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            
+            // Show install button/banner (optional - you can add UI for this)
+            console.log('💫 PWA install prompt available');
+            
+            // Optional: Create an install button in your UI
+            showInstallPromotion();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('✓ PWA installed successfully!');
+            deferredPrompt = null;
+        });
+
+        function showInstallPromotion() {
+            // Create a subtle install prompt
+            const installBanner = document.createElement('div');
+            installBanner.id = 'pwa-install-banner';
+            installBanner.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 25px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                font-family: 'Space Mono', monospace;
+                font-size: 0.9rem;
+                animation: slideUp 0.3s ease-out;
+            `;
+            
+            installBanner.innerHTML = `
+                <span>📱 Install Prism Tasks</span>
+                <button onclick="installPWA()" style="background: white; color: #667eea; border: none; padding: 6px 16px; border-radius: 15px; font-weight: bold; cursor: pointer; font-family: inherit; font-size: 0.85rem;">Install</button>
+                <button onclick="document.getElementById('pwa-install-banner').remove()" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); padding: 6px 12px; border-radius: 15px; cursor: pointer; font-family: inherit; font-size: 0.85rem;">Later</button>
+            `;
+            
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideUp {
+                    from {
+                        bottom: -100px;
+                        opacity: 0;
+                    }
+                    to {
+                        bottom: 20px;
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(installBanner);
+            
+            // Auto-hide after 10 seconds
+            setTimeout(() => {
+                const banner = document.getElementById('pwa-install-banner');
+                if (banner) {
+                    banner.style.animation = 'slideDown 0.3s ease-out';
+                    setTimeout(() => banner.remove(), 300);
+                }
+            }, 10000);
+        }
+
+        async function installPWA() {
+            if (!deferredPrompt) {
+                console.log('Install prompt not available');
+                return;
+            }
+            
+            // Show the install prompt
+            deferredPrompt.prompt();
+            
+            // Wait for the user's response
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to install prompt: ${outcome}`);
+            
+            // Clear the deferred prompt
+            deferredPrompt = null;
+            
+            // Remove the install banner
+            const banner = document.getElementById('pwa-install-banner');
+            if (banner) banner.remove();
+        }
+
+        // Handle share target (when app receives shared content)
+        window.addEventListener('DOMContentLoaded', () => {
+            const url = new URL(window.location);
+            const sharedTitle = url.searchParams.get('title');
+            const sharedText = url.searchParams.get('text');
+            const sharedUrl = url.searchParams.get('url');
+            
+            if (sharedTitle || sharedText || sharedUrl) {
+                // Populate the input field with shared content
+                const todoInput = document.getElementById('todoInput');
+                if (todoInput) {
+                    let taskText = '';
+                    if (sharedTitle) taskText += sharedTitle;
+                    if (sharedText) taskText += (taskText ? ' - ' : '') + sharedText;
+                    if (sharedUrl) taskText += (taskText ? ' ' : '') + sharedUrl;
+                    
+                    todoInput.value = taskText;
+                    todoInput.focus();
+                }
+                
+                // Clear the URL parameters
+                window.history.replaceState({}, document.title, '/');
+            }
+            
+            // Handle shortcuts (e.g., /?action=new or /?tab=schedule)
+            const action = url.searchParams.get('action');
+            const tab = url.searchParams.get('tab');
+            
+            if (action === 'new') {
+                const todoInput = document.getElementById('todoInput');
+                if (todoInput) {
+                    setTimeout(() => todoInput.focus(), 500);
+                }
+            }
+            
+            if (tab === 'schedule') {
+                setTimeout(() => {
+                    const scheduleTab = document.querySelector('[data-tab="schedule"]');
+                    if (scheduleTab) scheduleTab.click();
+                }, 500);
+            }
+        });
+
+        // Network status indicator
+        window.addEventListener('online', () => {
+            console.log('✓ Back online');
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.textContent = '✓ Back online';
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            console.log('✗ Offline mode');
+            const toast = document.getElementById('copyToast');
+            if (toast) {
+                toast.textContent = '📡 Offline mode - changes saved locally';
+                toast.style.background = '#ff9500';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    toast.style.background = '';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

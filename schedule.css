@@ -1,0 +1,800 @@
+now/* =========================================
+   SCHEDULE TAB (3-Block Day + AI Chat)
+   ========================================= */
+
+.sched-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 0 24px;
+}
+
+/* Progress Header */
+.sched-progress-card {
+    background: #1a1a1a;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.sched-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+}
+
+.sched-progress-label {
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.sched-progress-pct {
+    font-weight: 700;
+    color: #e8ff47;
+}
+
+.sched-progress-track {
+    height: 8px;
+    background: #2a2a2a;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.sched-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #b047ff, #e8ff47, #ff6b35, #47c4ff);
+    transition: width 0.3s ease;
+}
+
+/* AI Chat Panel */
+.sched-chat-card {
+    background: #18181b;
+    border: 1px solid rgba(176, 71, 255, 0.35);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sched-chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: #d8b4fe;
+    font-weight: 700;
+}
+
+.sched-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sched-chip {
+    background: #262626;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.74rem;
+    font-family: 'Space Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.sched-chip:hover {
+    background: var(--theme-purple);
+    color: #fff;
+    border-color: var(--theme-purple);
+}
+
+.sched-chat-messages {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+}
+
+.sched-msg {
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    max-width: 90%;
+}
+
+.sched-msg.user {
+    align-self: flex-end;
+    background: #2a2a2a;
+    color: var(--text-main);
+}
+
+.sched-msg.ai {
+    align-self: flex-start;
+    background: rgba(176, 71, 255, 0.14);
+    border: 1px solid rgba(176, 71, 255, 0.25);
+    color: var(--text-main);
+}
+
+.sched-chat-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.sched-chat-input-row input {
+    flex: 1;
+    background: #222;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    outline: none;
+}
+
+.sched-chat-send {
+    background: var(--theme-purple);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sched-chat-send:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Block Cards (3-Block Day style) */
+.sched-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sched-block-card {
+    background: #1a1a1a;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--block-color, #b047ff);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sched-block-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sched-block-badge {
+    background: var(--block-color, #b047ff);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.sched-input-time {
+    width: 150px;
+    background: #242424;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+}
+
+.sched-input-label {
+    flex: 1;
+    min-width: 110px;
+    background: #242424;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.sched-select-profile {
+    background: #242424;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.76rem;
+}
+
+.sched-del-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 2px 6px;
+}
+
+.sched-del-btn:hover {
+    color: #ff4d4d;
+}
+
+.sched-active-task {
+    background: #121212;
+    border: 1px solid #2c2c2c;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.sched-task-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sched-task-title {
+    font-size: 0.88rem;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+.sched-task-meta {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.sched-task-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.sched-btn-done {
+    background: #22c55e;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sched-btn-skip {
+    background: #262626;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.76rem;
+    cursor: pointer;
+}
+
+.sched-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sched-prism-toggle {
+    background: rgba(176, 71, 255, 0.16);
+    color: #d8b4fe;
+    border: 1px solid rgba(176, 71, 255, 0.45);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sched-prism-toggle:hover {
+    background: var(--theme-purple);
+    color: #fff;
+}
+
+.sched-block-card.is-current {
+    border: 1.5px solid var(--block-color, #e8ff47);
+    box-shadow: 0 0 16px rgba(232, 255, 71, 0.12);
+}
+
+.sched-status-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--block-color, #666);
+    color: var(--block-color, #aaa);
+    letter-spacing: 0.5px;
+}
+
+.sched-status-pill.past {
+    opacity: 0.6;
+}
+
+/* ══════════════════════════════════════════════════
+   MOBILE RESPONSIVE STYLES FOR SCHEDULE TAB
+   ══════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .sched-container {
+        gap: 12px;
+        padding: 8px 0 20px;
+    }
+
+    /* Progress Card - Mobile */
+    .sched-progress-card {
+        padding: 12px;
+    }
+
+    .sched-progress-top {
+        font-size: 0.8rem;
+    }
+
+    .sched-progress-label {
+        font-size: 0.7rem;
+    }
+
+    /* AI Chat Panel - Mobile */
+    .sched-chat-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .sched-chat-header {
+        font-size: 0.75rem;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sched-chips {
+        gap: 4px;
+        width: 100%;
+    }
+
+    .sched-chip {
+        font-size: 0.7rem;
+        padding: 3px 9px;
+    }
+
+    .sched-chat-messages {
+        max-height: 150px;
+    }
+
+    .sched-msg {
+        padding: 7px 10px;
+        font-size: 0.75rem;
+        max-width: 85%;
+    }
+
+    .sched-chat-input-row {
+        gap: 6px;
+    }
+
+    .sched-chat-input-row input {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    .sched-chat-send {
+        padding: 0 12px;
+        font-size: 0.75rem;
+        min-width: 60px;
+    }
+
+    /* Block Cards - Mobile */
+    .sched-blocks {
+        gap: 10px;
+    }
+
+    .sched-block-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .sched-block-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .sched-block-badge {
+        font-size: 0.7rem;
+        padding: 3px 7px;
+        align-self: flex-start;
+    }
+
+    .sched-input-time,
+    .sched-input-label,
+    .sched-select-profile {
+        width: 100%;
+        min-width: auto;
+        font-size: 0.75rem;
+    }
+
+    .sched-input-time {
+        order: 1;
+    }
+
+    .sched-input-label {
+        order: 2;
+        font-size: 0.8rem;
+    }
+
+    .sched-select-profile {
+        order: 3;
+    }
+
+    .sched-del-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 1rem;
+    }
+
+    /* Active Task - Mobile */
+    .sched-active-task {
+        padding: 10px;
+        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sched-task-info {
+        width: 100%;
+    }
+
+    .sched-task-title {
+        font-size: 0.85rem;
+    }
+
+    .sched-task-meta {
+        font-size: 0.7rem;
+    }
+
+    .sched-task-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .sched-btn-done,
+    .sched-btn-skip {
+        flex: 1;
+        padding: 8px 12px;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    /* Footer - Mobile */
+    .sched-footer {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sched-prism-toggle {
+        width: 100%;
+        text-align: center;
+        padding: 6px 12px;
+        font-size: 0.72rem;
+    }
+
+    .sched-status-pill {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+}
+
+/* Tablet / Small Desktop - Schedule */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sched-block-top {
+        gap: 6px;
+    }
+
+    .sched-input-time {
+        width: 140px;
+    }
+
+    .sched-chat-messages {
+        max-height: 160px;
+    }
+}
+
+/* Touch Device Improvements - Schedule */
+@media (hover: none) and (pointer: coarse) {
+    .sched-chip,
+    .sched-del-btn,
+    .sched-chat-send,
+    .sched-btn-done,
+    .sched-btn-skip,
+    .sched-prism-toggle {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .sched-chip:active,
+    .sched-del-btn:active,
+    .sched-chat-send:active,
+    .sched-btn-done:active,
+    .sched-btn-skip:active,
+    .sched-prism-toggle:active {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+
+    /* Remove hover effects on touch devices */
+    .sched-chip:hover,
+    .sched-del-btn:hover,
+    .sched-prism-toggle:hover {
+        transform: none;
+    }
+}
+
+/* Landscape Mobile - Schedule */
+@media (max-height: 500px) and (orientation: landscape) {
+    .sched-chat-messages {
+        max-height: 100px;
+    }
+
+    .sched-blocks {
+        gap: 8px;
+    }
+
+    .sched-block-card {
+        padding: 10px;
+    }
+}
+
+.sched-clear-chat-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.sched-clear-chat-btn:hover {
+    color: #ff4d4d;
+    border-color: #ff4d4d;
+}
+
+.sched-upcoming-task {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    padding: 4px 10px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sched-upcoming-label {
+    color: var(--block-color, #b047ff);
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+.sched-chat-cancel {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sched-msg.user {
+    cursor: pointer;
+}
+
+.sched-loading-msg {
+    opacity: 0.85;
+}
+
+.sched-mode-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sched-mode-btn {
+    background: #1e1e1e;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sched-mode-btn.active {
+    background: #e8ff47;
+    color: #000;
+    border-color: #e8ff47;
+}
+
+.sched-hour-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #262626;
+}
+
+.sched-hour-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+}
+
+.sched-hour-row.is-done .sched-hour-text {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.sched-hour-time {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    min-width: 130px;
+}
+
+.sched-hour-text {
+    flex: 1;
+    color: var(--text-main);
+}
+
+.sched-ai-badge {
+    background: rgba(176, 71, 255, 0.2);
+    color: #d8b4fe;
+    border: 1px solid rgba(176, 71, 255, 0.4);
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 5px;
+}
+
+.sched-hour-ai-box {
+    background: #121212;
+    border: 1px solid #262626;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.sched-life-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid #444;
+    background: #141414;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.sched-life-check:hover {
+    border-color: var(--block-color, #b047ff);
+}
+
+.sched-life-check:checked {
+    background: #22c55e;
+    border-color: #22c55e;
+}
+
+.sched-life-check:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -52%);
+    color: #000;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.sched-seg-bar {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.sched-seg-square {
+    flex: 1;
+    height: 18px;
+    border-radius: 4px;
+    background: #242424;
+    border: 1px solid #333;
+    transition: all 0.25s ease;
+}
+
+.sched-life-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    margin: 0 4px;
+}
+
+.sched-hour-ai-box.state-past {
+    opacity: 0.38;
+}
+
+.sched-hour-ai-box.state-current {
+    border-color: var(--block-color, #e8ff47);
+    box-shadow: 0 0 12px rgba(232, 255, 71, 0.14);
+}
+
+.sched-hour-ai-box.state-future {
+    opacity: 0.72;
+}
+
+/* Special styling for the Schedule tab button */
+.tab-btn[data-tab="schedule"] {
+    background: linear-gradient(135deg, rgba(176, 71, 255, 0.14), rgba(71, 196, 255, 0.1));
+    border-left: 1px solid rgba(176, 71, 255, 0.35);
+    color: #d8b4fe;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 8px;
+}
+
+.tab-btn[data-tab="schedule"].active {
+    background: linear-gradient(135deg, rgba(176, 71, 255, 0.28), rgba(71, 196, 255, 0.18));
+    color: #fff;
+    box-shadow: inset 0 -2px 0 #b047ff;
+}
+
+.sched-retry-btn {
+    margin-left: 8px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+}

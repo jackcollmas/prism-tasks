@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate PWA Icons</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #121212;
+            color: #f5f5f7;
+        }
+        canvas {
+            border: 2px solid #333;
+            margin: 10px;
+            background: white;
+        }
+        button {
+            background: #007aff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .success {
+            color: #28cd41;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Prism Tasks - PWA Icon Generator</h1>
+        <p>This tool will generate PWA icons from your favicon.</p>
+        
+        <input type="file" id="fileInput" accept="image/*" style="margin: 20px 0;">
+        <br>
+        
+        <button onclick="generateIcons()">Generate Icons</button>
+        <button onclick="downloadAll()">Download All Icons</button>
+        
+        <div id="status"></div>
+        
+        <h2>Preview:</h2>
+        <div id="canvasContainer"></div>
+    </div>
+
+    <script>
+        let generatedIcons = [];
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        window.sourceImage = img;
+                        document.getElementById('status').innerHTML = '<p class="success">✓ Image loaded! Click "Generate Icons" to create PWA icons.</p>';
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function generateIcons() {
+            if (!window.sourceImage) {
+                alert('Please select an image first!');
+                return;
+            }
+
+            const sizes = [192, 512];
+            const container = document.getElementById('canvasContainer');
+            container.innerHTML = '';
+            generatedIcons = [];
+
+            sizes.forEach(size => {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Fill with app background color
+                ctx.fillStyle = '#121212';
+                ctx.fillRect(0, 0, size, size);
+
+                // Calculate scaling to fit image with padding
+                const padding = size * 0.1; // 10% padding
+                const availableSize = size - (padding * 2);
+                const scale = Math.min(
+                    availableSize / window.sourceImage.width,
+                    availableSize / window.sourceImage.height
+                );
+
+                const scaledWidth = window.sourceImage.width * scale;
+                const scaledHeight = window.sourceImage.height * scale;
+                const x = (size - scaledWidth) / 2;
+                const y = (size - scaledHeight) / 2;
+
+                // Draw the image centered
+                ctx.drawImage(window.sourceImage, x, y, scaledWidth, scaledHeight);
+
+                // Add to container for preview
+                const wrapper = document.createElement('div');
+                wrapper.style.display = 'inline-block';
+                wrapper.style.margin = '10px';
+                wrapper.innerHTML = `<p>${size}x${size}</p>`;
+                wrapper.appendChild(canvas);
+                container.appendChild(wrapper);
+
+                // Store for download
+                generatedIcons.push({
+                    size: size,
+                    canvas: canvas,
+                    filename: `icon-${size}x${size}.png`
+                });
+            });
+
+            document.getElementById('status').innerHTML += '<p class="success">✓ Icons generated! Click "Download All Icons" to save them.</p>';
+        }
+
+        function downloadAll() {
+            if (generatedIcons.length === 0) {
+                alert('Please generate icons first!');
+                return;
+            }
+
+            generatedIcons.forEach(icon => {
+                icon.canvas.toBlob(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = icon.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                });
+            });
+
+            document.getElementById('status').innerHTML += '<p class="success">✓ All icons downloaded! Place them in the /public folder.</p>';
+        }
+
+        // Auto-load favicon on page load
+        window.addEventListener('load', () => {
+            const img = new Image();
+            img.onload = function() {
+                window.sourceImage = img;
+                document.getElementById('status').innerHTML = '<p class="success">✓ Favicon loaded automatically! Click "Generate Icons" to create PWA icons.</p>';
+            };
+            img.src = 'public/favicon.png';
+        });
+    </script>
+</body>
+</html>
