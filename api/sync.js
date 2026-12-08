@@ -27,7 +27,8 @@ export default async function handler(req, res) {
       const json = await r.json();
       console.log('[api/sync] GET result:', r.status, 'hasResult:', !!json.result);
       if (!r.ok) throw new Error(json.error || 'Upstash GET failed');
-      const data = json.result ? JSON.parse(json.result) : null;
+      let data = json.result ? JSON.parse(json.result) : null;
+      if (typeof data === 'string') data = JSON.parse(data);
       return res.status(200).json({ data });
     }
 
@@ -42,7 +43,7 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(JSON.stringify(data))
+        body: JSON.stringify(data)
       });
       const json = await r.json();
       console.log('[api/sync] POST result:', r.status, 'keys:', Object.keys(data).length, json);
