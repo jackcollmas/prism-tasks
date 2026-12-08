@@ -39,10 +39,14 @@
         document.body.appendChild(modal);
 
         modal.addEventListener('click', (e) => {
-            if (e.target === modal) modal.classList.remove('active');
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                modal.style.display = 'none';
+            }
         });
         document.getElementById('syncCloseBtn').addEventListener('click', () => {
             modal.classList.remove('active');
+            modal.style.display = 'none';
         });
         document.getElementById('syncPushBtn').addEventListener('click', () => runSync('push'));
         document.getElementById('syncPullBtn').addEventListener('click', () => runSync('pull'));
@@ -138,5 +142,6 @@
         const status = document.getElementById('syncStatusMsg');
         if (status) status.style.display = 'none';
         modal.classList.add('active');
+        modal.style.display = 'flex';
     });
 })();
