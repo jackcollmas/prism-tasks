@@ -6,13 +6,55 @@
     const syncBtn = document.getElementById('cloudSyncBtn');
     if (!syncBtn) return;
 
-    function getPin() {
-        let pin = localStorage.getItem(PIN_KEY);
-        if (!pin) {
-            pin = prompt('Enter your Sync PIN (set in Vercel SYNC_PIN):');
-            if (pin) localStorage.setItem(PIN_KEY, pin.trim());
-        }
-        return pin;
+    function ensureModal() {
+        let modal = document.getElementById('cloudSyncModal');
+        if (modal) return modal;
+
+        modal = document.createElement('div');
+        modal.id = 'cloudSyncModal';
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 420px; text-align: left;">
+                <h3 style="margin-top:0;"><i class="fa-solid fa-cloud" style="color: var(--theme-blue);"></i> Cloud Sync</h3>
+                <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 14px;">
+                    Sync all accounts, tasks, projects, notes, and your schedule across devices.
+                </p>
+                <div style="margin-bottom: 14px;">
+                    <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">SYNC PIN</label>
+                    <input type="password" id="syncPinInput" placeholder="Enter your SYNC_PIN"
+                        style="width:100%; background:#2a2a2a; color:var(--text-main); border:1px solid var(--border-color); border-radius:8px; padding:10px; font-family:'Space Mono',monospace; outline:none; box-sizing:border-box;">
+                </div>
+                <div id="syncStatusMsg" style="font-size:0.8rem; margin-bottom:14px; display:none;"></div>
+                <div class="modal-actions" style="justify-content: space-between; gap: 8px;">
+                    <button id="syncPushBtn" class="modal-btn" style="flex:1; background: var(--theme-blue); color: #fff;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Push
+                    </button>
+                    <button id="syncPullBtn" class="modal-btn" style="flex:1; background: #22c55e; color: #000; font-weight:700;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Pull
+                    </button>
+                    <button id="syncCloseBtn" class="modal-btn cancel">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+        document.getElementById('syncCloseBtn').addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+        document.getElementById('syncPushBtn').addEventListener('click', () => runSync('push'));
+        document.getElementById('syncPullBtn').addEventListener('click', () => runSync('pull'));
+        return modal;
+    }
+
+    function setStatus(msg, color = 'var(--text-muted)') {
+        const el = document.getElementById('syncStatusMsg');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = color;
+        el.style.display = 'block';
     }
 
     function collectPrismData() {
@@ -41,16 +83,21 @@
         });
     }
 
-    syncBtn.addEventListener('click', async () => {
-        const action = prompt('Cloud Sync:\nType "push" to upload this device\nType "pull" to download from cloud', 'push');
-        if (!action) return;
-        const mode = action.trim().toLowerCase();
-        if (mode !== 'push' && mode !== 'pull') return;
+    async function runSync(mode) {
+        const pinInput = document.getElementById('syncPinInput');
+        const pin = (pinInput?.value || '').trim();
+        if (!pin) {
+            setStatus('Please enter your Sync PIN.', '#ef4444');
+            return;
+        }
+        localStorage.setItem(PIN_KEY, pin);
 
-        const pin = getPin();
-        if (!pin) return;
+        const pushBtn = document.getElementById('syncPushBtn');
+        const pullBtn = document.getElementById('syncPullBtn');
+        pushBtn.disabled = true;
+        pullBtn.disabled = true;
+        setStatus(mode === 'push' ? 'Pushing to cloud...' : 'Pulling from cloud...', '#d8b4fe');
 
-        syncBtn.disabled = true;
         try {
             if (mode === 'push') {
                 const res = await fetch('/api/sync', {
@@ -59,32 +106,37 @@
                     body: JSON.stringify({ data: collectPrismData() })
                 });
                 const json = await res.json();
-                if (!res.ok) {
-                    if (res.status === 401) localStorage.removeItem(PIN_KEY);
-                    throw new Error(json.error || 'Push failed');
-                }
-                alert('Pushed to cloud! Open your phone/iPad and tap Cloud Sync -> pull.');
+                if (!res.ok) throw new Error(json.error || 'Push failed');
+                setStatus('Pushed to cloud! You can now Pull on your phone/iPad.', '#22c55e');
             } else {
                 const res = await fetch('/api/sync', {
                     method: 'GET',
                     headers: { 'x-sync-pin': pin }
                 });
                 const json = await res.json();
-                if (!res.ok) {
-                    if (res.status === 401) localStorage.removeItem(PIN_KEY);
-                    throw new Error(json.error || 'Pull failed');
-                }
+                if (!res.ok) throw new Error(json.error || 'Pull failed');
                 if (!json.data) {
-                    alert('No cloud backup found yet. Push from your laptop first.');
+                    setStatus('No cloud backup found yet. Push from your laptop first.', '#f59e0b');
                     return;
                 }
                 restorePrismData(json.data);
-                location.reload();
+                setStatus('Pulled! Reloading...', '#22c55e');
+                setTimeout(() => location.reload(), 500);
             }
         } catch (err) {
-            alert(`Sync error: ${err.message}`);
+            setStatus(`Error: ${err.message}`, '#ef4444');
         } finally {
-            syncBtn.disabled = false;
+            pushBtn.disabled = false;
+            pullBtn.disabled = false;
         }
+    }
+
+    syncBtn.addEventListener('click', () => {
+        const modal = ensureModal();
+        const pinInput = document.getElementById('syncPinInput');
+        if (pinInput) pinInput.value = localStorage.getItem(PIN_KEY) || '';
+        const status = document.getElementById('syncStatusMsg');
+        if (status) status.style.display = 'none';
+        modal.classList.add('active');
     });
 })();
