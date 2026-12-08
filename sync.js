@@ -4,6 +4,7 @@
 (() => {
     const PIN_KEY = 'prism_sync_pin';
     const syncBtn = document.getElementById('cloudSyncBtn');
+    console.log('[sync] init, cloudSyncBtn =', syncBtn);
     if (!syncBtn) return;
 
     function ensureModal() {
@@ -42,11 +43,15 @@
             if (e.target === modal) {
                 modal.classList.remove('active');
                 modal.style.display = 'none';
+                modal.style.opacity = '0';
+                modal.style.pointerEvents = 'none';
             }
         });
         document.getElementById('syncCloseBtn').addEventListener('click', () => {
             modal.classList.remove('active');
             modal.style.display = 'none';
+            modal.style.opacity = '0';
+            modal.style.pointerEvents = 'none';
         });
         document.getElementById('syncPushBtn').addEventListener('click', () => runSync('push'));
         document.getElementById('syncPullBtn').addEventListener('click', () => runSync('pull'));
@@ -136,6 +141,7 @@
     }
 
     syncBtn.addEventListener('click', () => {
+        console.log('[sync] cloudSyncBtn clicked');
         const modal = ensureModal();
         const pinInput = document.getElementById('syncPinInput');
         if (pinInput) pinInput.value = localStorage.getItem(PIN_KEY) || '';
@@ -143,5 +149,9 @@
         if (status) status.style.display = 'none';
         modal.classList.add('active');
         modal.style.display = 'flex';
+        modal.style.opacity = '1';
+        modal.style.pointerEvents = 'auto';
+        modal.style.zIndex = '9999';
+        console.log('[sync] modal opened, display =', modal.style.display);
     });
 })();
