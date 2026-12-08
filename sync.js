@@ -109,20 +109,24 @@
 
         try {
             if (mode === 'push') {
+                const payload = collectPrismData();
+                console.log('[sync] pushing keys:', Object.keys(payload).length, Object.keys(payload));
                 const res = await fetch('/api/sync', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'x-sync-pin': pin },
-                    body: JSON.stringify({ data: collectPrismData() })
+                    body: JSON.stringify({ data: payload })
                 });
                 const json = await res.json();
+                console.log('[sync] push response:', res.status, json);
                 if (!res.ok) throw new Error(json.error || 'Push failed');
-                setStatus('Pushed to cloud! You can now Pull on your phone/iPad.', '#22c55e');
+                setStatus(`Pushed ${Object.keys(payload).length} keys to cloud!`, '#22c55e');
             } else {
                 const res = await fetch('/api/sync', {
                     method: 'GET',
                     headers: { 'x-sync-pin': pin }
                 });
                 const json = await res.json();
+                console.log('[sync] pull response:', res.status, 'keys:', json.data ? Object.keys(json.data).length : 0);
                 if (!res.ok) throw new Error(json.error || 'Pull failed');
                 if (!json.data) {
                     setStatus('No cloud backup found yet. Push from your laptop first.', '#f59e0b');
