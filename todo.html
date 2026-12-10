@@ -67,6 +67,7 @@
                     <button id="profileSelectorBtn" class="profile-btn" title="Switch Account / Workspace">
                         <span id="profileDot" class="profile-color-dot" style="background: var(--theme-blue);"></span>
                         <span id="currentProfileName">Personal</span>
+                        <span id="taskCountBadge" style="display: none; margin-left: 6px; font-size: 0.75rem; opacity: 0.7; font-weight: normal;"></span>
                         <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
                     </button>
                     <div id="profileDropdown" class="profile-dropdown">
@@ -169,6 +170,10 @@
                 </div>
             </div>
 
+            <button class="sort-btn" id="dueDateBtn" title="Set due date">
+                <i class="fa-solid fa-calendar-days"></i>
+            </button>
+
             <button class="add-btn" id="addBtn"><i class="fa-solid fa-plus"></i></button>
         </div>
 
@@ -231,6 +236,14 @@
                 <select id="editProjectSelect" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; font-family: 'Space Mono', monospace; outline: none;">
                     <option value="">No Project</option>
                 </select>
+            </div>
+
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 5px;">Due Date</label>
+                <button id="editDueDateBtn" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-family: 'Space Mono', monospace; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span id="editDueDateDisplay">No due date</span>
+                </button>
             </div>
 
             <div class="edit-priority-row">
@@ -331,6 +344,47 @@
             </div>
             <div class="modal-actions" style="margin-top: 20px;">
                 <button id="closeRecurringModal" class="modal-btn cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Picker Modal -->
+    <div id="datePickerModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 360px;">
+            <h3><i class="fa-solid fa-calendar-days" style="color: var(--theme-blue);"></i> Set Due Date</h3>
+            
+            <div class="date-picker-container">
+                <!-- Month/Year Header -->
+                <div class="date-picker-header">
+                    <button id="prevMonthBtn" class="date-nav-btn" title="Previous month">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div id="currentMonthYear" class="current-month-year">January 2024</div>
+                    <button id="nextMonthBtn" class="date-nav-btn" title="Next month">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+                
+                <!-- Weekday Labels -->
+                <div class="weekday-labels">
+                    <div>Su</div>
+                    <div>Mo</div>
+                    <div>Tu</div>
+                    <div>We</div>
+                    <div>Th</div>
+                    <div>Fr</div>
+                    <div>Sa</div>
+                </div>
+                
+                <!-- Calendar Grid -->
+                <div id="calendarGrid" class="calendar-grid">
+                    <!-- Days populated by JS -->
+                </div>
+            </div>
+
+            <div class="modal-actions" style="margin-top: 20px;">
+                <button id="clearDueDateBtn" class="modal-btn cancel" style="background: var(--theme-red); color: white;">Clear Date</button>
+                <button id="cancelDatePickerBtn" class="modal-btn cancel">Cancel</button>
             </div>
         </div>
     </div>

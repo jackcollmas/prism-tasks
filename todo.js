@@ -78,6 +78,9 @@ todos.forEach(t => {
     if (t.tag === undefined) {
         t.tag = 'FEAT';
     }
+    if (t.dueDate === undefined) {
+        t.dueDate = null; // null means no due date
+    }
 });
 archiveTodos.forEach(t => {
     if (t.project === undefined) {
@@ -91,6 +94,9 @@ archiveTodos.forEach(t => {
     }
     if (t.tag === undefined) {
         t.tag = 'FEAT';
+    }
+    if (t.dueDate === undefined) {
+        t.dueDate = null;
     }
 });
 saveTodos();
@@ -182,11 +188,31 @@ const addRecurringBtn = document.getElementById('addRecurringBtn');
 const recurringList = document.getElementById('recurringList');
 const recurringPriorityDots = document.querySelectorAll('#recurringPriorityBtns .priority-dot');
 
+// Date Picker elements
+const datePickerModal = document.getElementById('datePickerModal');
+const calendarGrid = document.getElementById('calendarGrid');
+const currentMonthYear = document.getElementById('currentMonthYear');
+const prevMonthBtn = document.getElementById('prevMonthBtn');
+const nextMonthBtn = document.getElementById('nextMonthBtn');
+const clearDueDateBtn = document.getElementById('clearDueDateBtn');
+const cancelDatePickerBtn = document.getElementById('cancelDatePickerBtn');
+const dueDateBtn = document.getElementById('dueDateBtn');
+const editDueDateBtn = document.getElementById('editDueDateBtn');
+const editDueDateDisplay = document.getElementById('editDueDateDisplay');
+
+// Date picker state
+let datePickerCurrentDate = new Date();
+let datePickerSelectedDate = null;
+let datePickerCallback = null; // Function to call when date is selected
+let selectedNewTaskDueDate = null; // Due date for new tasks
+let editingTaskDueDate = null; // Due date being edited
+
 // Profile elements
 const profileSelectorBtn = document.getElementById('profileSelectorBtn');
 const profileDropdown = document.getElementById('profileDropdown');
 const currentProfileName = document.getElementById('currentProfileName');
 const profileDot = document.getElementById('profileDot');
+const taskCountBadge = document.getElementById('taskCountBadge');
 const profileList = document.getElementById('profileList');
 const openNewProfileModalBtn = document.getElementById('openNewProfileModalBtn');
 const profileModal = document.getElementById('profileModal');
@@ -263,6 +289,33 @@ function formatTimeAgo(ts) {
     if (diff < 60) return `${diff}m ago`;
     if (diff < 1440) return `${Math.floor(diff/60)}h ago`;
     return `${Math.floor(diff/1440)}d ago`;
+}
+
+function getDueDateStatus(dueDate) {
+    if (!dueDate) return null;
+    
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const due = new Date(dueDate);
+    due.setHours(0, 0, 0, 0);
+    
+    const diffTime = due.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays < 0) {
+        return { status: 'overdue', text: `${Math.abs(diffDays)}d overdue`, days: diffDays };
+    } else if (diffDays === 0) {
+        return { status: 'warning', text: 'Due today', days: diffDays };
+    } else if (diffDays === 1) {
+        return { status: 'warning', text: 'Due tomorrow', days: diffDays };
+    } else if (diffDays <= 3) {
+        return { status: 'warning', text: `Due in ${diffDays} days`, days: diffDays };
+    } else if (diffDays <= 7) {
+        return { status: 'safe', text: `Due in ${diffDays} days`, days: diffDays };
+    } else {
+        const date = new Date(dueDate);
+        return { status: 'safe', text: `Due ${date.toLocaleDateString()}`, days: diffDays };
+    }
 }
 
 function getPriorityScore(priority) {
@@ -382,7 +435,53 @@ function countedPendingTotal() {
         sum + getTodosArrayFor(prof.id).filter(t => t.status === 'pending').length, 0);
 }
 
+function collectCompletedTasks() {
+    const result = [];
+    profiles.forEach(prof => {
+        const arr = getTodosArrayFor(prof.id);
+        arr.filter(t => t.status === 'completed').forEach(t => {
+            result.push(Object.assign({}, t, {
+                _ownerProfileId: prof.id,
+                _ownerName: prof.name,
+                _ownerColor: prof.color || '#007aff'
+            }));
+        });
+    });
+    return result;
+}
+
+function collectArchivedTasks() {
+    const result = [];
+    profiles.forEach(prof => {
+        const data = (prof.id === activeProfileId) 
+            ? { archiveTodos }
+            : loadProfileData(prof.id);
+        
+        data.archiveTodos.forEach(t => {
+            result.push(Object.assign({}, t, {
+                _ownerProfileId: prof.id,
+                _ownerName: prof.name,
+                _ownerColor: prof.color || '#007aff'
+            }));
+        });
+    });
+    return result;
+}
+
+function countTotalTasks() {
+    // Count normal + pending (not completed or archived) across all accounts
+    let total = 0;
+    profiles.forEach(prof => {
+        const arr = getTodosArrayFor(prof.id);
+        total += arr.filter(t => t.status === 'normal' || t.status === 'pending').length;
+    });
+    return total;
+}
+
 function render() {
+    // Update profile header with task count
+    updateProfileHeader();
+    
     // Clear current list except empty state
     const items = listSection.querySelectorAll('.todo-item, .completed-actions-bar, .pagination-controls, .group-header');
     items.forEach(item => item.remove());
@@ -394,9 +493,11 @@ function render() {
         if (tab === 'history') {
             count = historyLog.length;
         } else if (tab === 'archive') {
-            count = archiveTodos.length;
+            count = collectArchivedTasks().length;
         } else if (tab === 'pending') {
             count = countedPendingTotal();
+        } else if (tab === 'completed') {
+            count = collectCompletedTasks().length;
         } else {
             count = todos.filter(t => t.status === tab).length;
         }
@@ -462,11 +563,14 @@ function render() {
         
         // Choose source array based on tab
         // Pending is a unified hub: it aggregates pending tasks from every account.
+        // Completed and Archive are now also unified across all accounts.
         let filteredTodos;
         if (currentTab === 'archive') {
-            filteredTodos = [...archiveTodos];
+            filteredTodos = collectArchivedTasks();
         } else if (currentTab === 'pending') {
             filteredTodos = collectPendingTasks();
+        } else if (currentTab === 'completed') {
+            filteredTodos = collectCompletedTasks();
         } else {
             filteredTodos = [...todos.filter(t => t.status === currentTab)];
         }
@@ -654,7 +758,7 @@ function render() {
                 
                 if (currentTab === 'archive') {
                     actionsHtml = `
-                        <button class="action-btn btn-undo" onclick="restoreFromArchive('${todo.id}')" title="Restore to Pending">
+                        <button class="action-btn btn-undo" onclick="restoreFromArchive('${todo.id}'${ownerArg})" title="Restore to Pending">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
                     `;
@@ -809,6 +913,7 @@ function addTodo() {
         priority: selectedPriority,
         tag: selectedTag,
         project: selectedNewTaskProject,
+        dueDate: selectedNewTaskDueDate,
         addedAt: Date.now()
     };
 
@@ -816,6 +921,14 @@ function addTodo() {
     saveTodos();
     logActivity('ADD', text);
     todoInput.value = '';
+    
+    // Reset due date selection
+    selectedNewTaskDueDate = null;
+    if (dueDateBtn) {
+        dueDateBtn.style.color = '';
+        dueDateBtn.style.borderColor = '';
+        dueDateBtn.title = 'Set due date';
+    }
     
     updateProjectDropdown();
 
@@ -874,17 +987,44 @@ window.deleteTodo = function(id, ownerProfileId) {
     }
 }
 
-window.restoreFromArchive = function(id) {
-    const todo = archiveTodos.find(t => t.id === id);
+window.restoreFromArchive = function(id, ownerProfileId) {
+    const profId = ownerProfileId || activeProfileId;
+    
+    // Load the correct profile's archive
+    let targetArchive;
+    let targetTodos;
+    
+    if (profId === activeProfileId) {
+        targetArchive = archiveTodos;
+        targetTodos = todos;
+    } else {
+        const data = loadProfileData(profId);
+        targetArchive = data.archiveTodos;
+        targetTodos = data.todos;
+    }
+    
+    const todo = targetArchive.find(t => t.id === id);
     if (todo) {
-        archiveTodos = archiveTodos.filter(t => t.id !== id);
+        targetArchive = targetArchive.filter(t => t.id !== id);
         todo.status = 'pending';
         todo.startedAt = Date.now();
         delete todo.completedAt;
-        todos.unshift(todo);
-        saveArchive();
-        saveTodos();
-        logActivity('UNDO', todo.text);
+        targetTodos.unshift(todo);
+        
+        // Save back to the correct profile
+        if (profId === activeProfileId) {
+            archiveTodos = targetArchive;
+            todos = targetTodos;
+            saveArchive();
+            saveTodos();
+        } else {
+            const aKey = getProfileKey(ARCHIVE_KEY, profId);
+            const sKey = getProfileKey(STORAGE_KEY, profId);
+            localStorage.setItem(aKey, JSON.stringify(targetArchive));
+            localStorage.setItem(sKey, JSON.stringify(targetTodos));
+        }
+        
+        logActivityFor(profId, 'UNDO', todo.text);
         render();
         updateProjectDropdown();
     }
@@ -897,9 +1037,21 @@ window.openEdit = function(id, ownerProfileId) {
     if (todo) {
         editingId = id;
         editingTaskProfileId = profId;
+        editingTaskDueDate = todo.dueDate || null;
         editText.value = todo.text;
         editTagSelect.value = todo.tag || 'FEAT';
         editProjectSelect.value = todo.project || '';
+        
+        // Update due date display
+        if (editDueDateDisplay) {
+            if (todo.dueDate) {
+                const date = new Date(todo.dueDate);
+                editDueDateDisplay.textContent = date.toLocaleDateString();
+            } else {
+                editDueDateDisplay.textContent = 'No due date';
+            }
+        }
+        
         // Pre-select the right priority circle
         editSelectedPriority = todo.priority || 'medium';
         editPriorityDots.forEach(d => {
@@ -1376,32 +1528,65 @@ confirmImportBtn.addEventListener('click', () => {
     importModal.classList.remove('show');
 });
 
-// Copy Logic (All Tasks + Archive)
+// Copy Logic (All Tasks + Archive from ALL accounts)
 copyBtn.addEventListener('click', () => {
-    const allTodos = [...todos, ...archiveTodos];
-    if (allTodos.length === 0) return;
+    let exportSections = [];
 
-    const sortedTodos = allTodos.sort((a, b) => {
-        const order = { 'normal': 1, 'pending': 2, 'completed': 3 };
-        return (order[a.status] || 0) - (order[b.status] || 0);
+    profiles.forEach(prof => {
+        const data = (prof.id === activeProfileId) 
+            ? { todos, archiveTodos, managedProjects, notes }
+            : loadProfileData(prof.id);
+
+        const pArchiveIds = new Set(data.archiveTodos.map(t => t.id));
+        const pAllTodos = [...data.todos, ...data.archiveTodos];
+
+        // Sort: normal → pending → completed → archived
+        pAllTodos.sort((a, b) => {
+            const order = { 'normal': 1, 'pending': 2, 'completed': 3 };
+            const aOrder = pArchiveIds.has(a.id) ? 4 : (order[a.status] || 0);
+            const bOrder = pArchiveIds.has(b.id) ? 4 : (order[b.status] || 0);
+            return aOrder - bOrder;
+        });
+
+        const lines = pAllTodos.map(t => {
+            let mark = '[]  ';
+            if (t.status === 'pending')   mark = '[?] ';
+            if (t.status === 'completed') mark = pArchiveIds.has(t.id) ? '[a] ' : '[x] ';
+            const prioTag = getPriorityTag(t.priority || 'medium');
+            const proj = t.project ? ` ${t.project}` : '';
+            const tagPrefix = t.tag ? `[${t.tag}] ` : '';
+            return `${mark}${prioTag}${tagPrefix}${t.text}${proj}`;
+        });
+
+        let profSection = `=== ACCOUNT: ${prof.name} [${prof.id}] ===\n`;
+        // Always include projects, even if empty or unused
+        profSection += `# projects: ${data.managedProjects.length > 0 ? data.managedProjects.join(', ') : '(none)'}\n\n`;
+        if (lines.length > 0) {
+            profSection += lines.join('\n');
+        } else {
+            profSection += '(no tasks)';
+        }
+
+        if (data.notes.length > 0) {
+            profSection += '\n\n--- NOTES ---\n';
+            data.notes.forEach(note => {
+                const noteText = note.text.replace(/\n/g, '\\n');
+                profSection += `[N] ${note.timestamp} | ${noteText}\n`;
+            });
+        }
+
+        exportSections.push(profSection);
     });
 
-    // todos get [x], archive items get [a]
-    const archiveIds = new Set(archiveTodos.map(t => t.id));
-    const lines = sortedTodos.map(t => {
-        let mark = '[]  ';
-        if (t.status === 'pending') mark = '[?] ';
-        if (t.status === 'completed') mark = archiveIds.has(t.id) ? '[a] ' : '[x] ';
-        const prioTag = getPriorityTag(t.priority || 'medium');
-        const tagPrefix = t.tag ? `[${t.tag}] ` : '';
-        const proj = t.project ? ` ${t.project}` : '';
-        return `${mark}${prioTag}${tagPrefix}${t.text}${proj}`;
-    });
+    const fullContent = exportSections.join('\n\n\n');
 
-    navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        copyToast.textContent = 'Copied to clipboard!';
+    navigator.clipboard.writeText(fullContent).then(() => {
+        copyToast.textContent = 'Copied all accounts to clipboard!';
         copyToast.classList.add('show');
-        setTimeout(() => { copyToast.classList.remove('show'); }, 2000);
+        setTimeout(() => { 
+            copyToast.classList.remove('show'); 
+            setTimeout(() => { copyToast.textContent = 'Copied to clipboard!'; }, 300);
+        }, 2000);
     }).catch(err => { console.error('Failed to copy: ', err); });
 });
 
@@ -1425,13 +1610,32 @@ confirmEdit.addEventListener('click', () => {
         todo.priority = editSelectedPriority;
         todo.tag = editTagSelect.value || 'FEAT';
         todo.project = editProjectSelect.value || null;
+        todo.dueDate = editingTaskDueDate;
         setTodosArrayFor(profId, arr);
         render();
     }
     editModal.classList.remove('show');
     editingId = null;
     editingTaskProfileId = null;
+    editingTaskDueDate = null;
 });
+
+// Edit due date button
+if (editDueDateBtn) {
+    editDueDateBtn.addEventListener('click', () => {
+        openDatePicker(editingTaskDueDate, (timestamp) => {
+            editingTaskDueDate = timestamp;
+            if (editDueDateDisplay) {
+                if (timestamp) {
+                    const date = new Date(timestamp);
+                    editDueDateDisplay.textContent = date.toLocaleDateString();
+                } else {
+                    editDueDateDisplay.textContent = 'No due date';
+                }
+            }
+        });
+    });
+}
 
 // Priority dot click logic (input row)
 priorityDots.forEach(dot => {
@@ -1464,6 +1668,25 @@ if (tagSelect) {
     tagSelect.addEventListener('change', () => {
         selectedTag = tagSelect.value;
         applyTagColor();
+    });
+}
+
+// Due date button (input row)
+if (dueDateBtn) {
+    dueDateBtn.addEventListener('click', () => {
+        openDatePicker(selectedNewTaskDueDate, (timestamp) => {
+            selectedNewTaskDueDate = timestamp;
+            if (timestamp) {
+                dueDateBtn.style.color = 'var(--theme-blue)';
+                dueDateBtn.style.borderColor = 'var(--theme-blue)';
+                const date = new Date(timestamp);
+                dueDateBtn.title = `Due: ${date.toLocaleDateString()}`;
+            } else {
+                dueDateBtn.style.color = '';
+                dueDateBtn.style.borderColor = '';
+                dueDateBtn.title = 'Set due date';
+            }
+        });
     });
 }
 
@@ -1517,6 +1740,8 @@ if (backupBtn) {
                 ? { todos, archiveTodos, managedProjects, notes }
                 : loadProfileData(prof.id);
 
+            console.log(`[Backup Debug] Account: ${prof.name}, Projects:`, data.managedProjects);
+
             const pArchiveIds = new Set(data.archiveTodos.map(t => t.id));
             const pAllTodos = [...data.todos, ...data.archiveTodos];
 
@@ -1539,10 +1764,13 @@ if (backupBtn) {
             });
 
             let profSection = `=== ACCOUNT: ${prof.name} [${prof.id}] ===\n`;
-            if (data.managedProjects.length > 0) {
-                profSection += `# projects: ${data.managedProjects.join(', ')}\n\n`;
+            // Always export projects, even if empty or unused
+            profSection += `# projects: ${data.managedProjects.length > 0 ? data.managedProjects.join(', ') : '(none)'}\n\n`;
+            if (lines.length > 0) {
+                profSection += lines.join('\n');
+            } else {
+                profSection += '(no tasks)';
             }
-            profSection += lines.join('\n');
 
             if (data.notes.length > 0) {
                 profSection += '\n\n--- NOTES ---\n';
@@ -2035,6 +2263,18 @@ function updateProfileHeader() {
         profileColorBtn.style.color = color;
         profileColorBtn.style.borderColor = hexToRgba(color, 0.4);
     }
+    
+    // Update task count badge
+    if (taskCountBadge) {
+        const totalTasks = countTotalTasks();
+        if (totalTasks > 0) {
+            taskCountBadge.textContent = `(${totalTasks})`;
+            taskCountBadge.style.display = 'inline';
+        } else {
+            taskCountBadge.style.display = 'none';
+        }
+    }
+    
     renderColorSwatches();
 }
 
@@ -2079,14 +2319,14 @@ function renderProfileDropdown() {
     profiles.forEach(prof => {
         const isActive = prof.id === activeProfileId;
         const profColor = prof.color || '#007aff';
-        const normalCount = getTodosArrayFor(prof.id).filter(t => t.status === 'normal').length;
-        const countLabel = normalCount > 99 ? '99+' : String(normalCount);
+        const activeCount = getTodosArrayFor(prof.id).filter(t => t.status === 'normal' || t.status === 'pending').length;
+        const countLabel = activeCount > 99 ? '99+' : String(activeCount);
         html += `
             <div class="profile-item ${isActive ? 'active' : ''}" data-id="${escapeAttr(prof.id)}">
                 <div class="profile-item-name">
                     <span class="profile-color-dot" style="background: ${profColor}; margin-right: 2px;"></span>
                     <span>${escapeHtml(prof.name)}</span>
-                    ${normalCount > 0 ? `<span class="profile-normal-badge" title="${normalCount} normal task(s)">${countLabel}</span>` : ''}
+                    ${activeCount > 0 ? `<span class="profile-normal-badge" title="${activeCount} active task(s)">${countLabel}</span>` : ''}
                 </div>
                 <div class="profile-item-actions">
                     <button class="profile-icon-btn edit-prof-btn" data-id="${escapeAttr(prof.id)}" title="Rename account">
@@ -2289,6 +2529,137 @@ profileNameInput.addEventListener('keydown', (e) => {
         saveProfileBtn.click();
     }
 });
+
+// ==========================================
+// DATE PICKER LOGIC
+// ==========================================
+
+function openDatePicker(currentDate, callback) {
+    datePickerCallback = callback;
+    datePickerSelectedDate = currentDate ? new Date(currentDate) : null;
+    datePickerCurrentDate = currentDate ? new Date(currentDate) : new Date();
+    renderCalendar();
+    datePickerModal.classList.add('show');
+}
+
+function renderCalendar() {
+    if (!calendarGrid || !currentMonthYear) return;
+
+    const year = datePickerCurrentDate.getFullYear();
+    const month = datePickerCurrentDate.getMonth();
+
+    // Update header
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    currentMonthYear.textContent = `${monthNames[month]} ${year}`;
+
+    // Calculate calendar grid
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let html = '';
+
+    // Previous month's trailing days
+    for (let i = firstDay - 1; i >= 0; i--) {
+        const day = daysInPrevMonth - i;
+        html += `<div class="calendar-day other-month" data-month="${month - 1}" data-day="${day}">${day}</div>`;
+    }
+
+    // Current month's days
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        date.setHours(0, 0, 0, 0);
+
+        let classes = ['calendar-day'];
+        
+        // Check if today
+        if (date.getTime() === today.getTime()) {
+            classes.push('today');
+        }
+
+        // Check if selected
+        if (datePickerSelectedDate) {
+            const selected = new Date(datePickerSelectedDate);
+            selected.setHours(0, 0, 0, 0);
+            if (date.getTime() === selected.getTime()) {
+                classes.push('selected');
+            }
+        }
+
+        // Check if past (but not today)
+        if (date < today) {
+            classes.push('overdue');
+        }
+
+        html += `<div class="${classes.join(' ')}" data-month="${month}" data-day="${day}">${day}</div>`;
+    }
+
+    // Next month's leading days
+    const totalCells = firstDay + daysInMonth;
+    const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let day = 1; day <= remainingCells; day++) {
+        html += `<div class="calendar-day other-month" data-month="${month + 1}" data-day="${day}">${day}</div>`;
+    }
+
+    calendarGrid.innerHTML = html;
+
+    // Add click handlers
+    calendarGrid.querySelectorAll('.calendar-day:not(.other-month)').forEach(dayEl => {
+        dayEl.addEventListener('click', () => {
+            const day = parseInt(dayEl.dataset.day);
+            const selectedDate = new Date(year, month, day);
+            selectedDate.setHours(0, 0, 0, 0);
+            datePickerSelectedDate = selectedDate;
+            
+            if (datePickerCallback) {
+                datePickerCallback(selectedDate.getTime());
+            }
+            datePickerModal.classList.remove('show');
+        });
+    });
+}
+
+if (prevMonthBtn) {
+    prevMonthBtn.addEventListener('click', () => {
+        datePickerCurrentDate.setMonth(datePickerCurrentDate.getMonth() - 1);
+        renderCalendar();
+    });
+}
+
+if (nextMonthBtn) {
+    nextMonthBtn.addEventListener('click', () => {
+        datePickerCurrentDate.setMonth(datePickerCurrentDate.getMonth() + 1);
+        renderCalendar();
+    });
+}
+
+if (clearDueDateBtn) {
+    clearDueDateBtn.addEventListener('click', () => {
+        if (datePickerCallback) {
+            datePickerCallback(null);
+        }
+        datePickerModal.classList.remove('show');
+    });
+}
+
+if (cancelDatePickerBtn) {
+    cancelDatePickerBtn.addEventListener('click', () => {
+        datePickerModal.classList.remove('show');
+    });
+}
+
+// Close date picker on outside click
+if (datePickerModal) {
+    datePickerModal.addEventListener('click', (e) => {
+        if (e.target === datePickerModal) {
+            datePickerModal.classList.remove('show');
+        }
+    });
+}
 
 // Init
 generateRecurringInstances();

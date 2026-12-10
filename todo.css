@@ -833,6 +833,40 @@ body {
     vertical-align: middle;
 }
 
+/* Due date badge */
+.due-date-badge {
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 5px;
+    vertical-align: middle;
+}
+
+.due-date-badge.safe {
+    color: var(--theme-green);
+    background: rgba(40, 205, 65, 0.12);
+    border: 1px solid rgba(40, 205, 65, 0.25);
+}
+
+.due-date-badge.warning {
+    color: var(--theme-yellow);
+    background: rgba(255, 204, 0, 0.12);
+    border: 1px solid rgba(255, 204, 0, 0.25);
+}
+
+.due-date-badge.overdue {
+    color: var(--theme-red);
+    background: rgba(255, 59, 48, 0.12);
+    border: 1px solid rgba(255, 59, 48, 0.25);
+}
+
+.due-date-badge i {
+    margin-right: 3px;
+    font-size: 0.65rem;
+}
+
 /* ── Completed Actions & Pagination ──────────────── */
 .completed-actions-bar {
     display: flex;
@@ -1070,6 +1104,120 @@ body {
 .toast.show {
     bottom: 30px;
     opacity: 1;
+}
+
+/* ── Date Picker ──────────────────────────────────── */
+.date-picker-container {
+    margin: 20px 0;
+}
+
+.date-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding: 0 5px;
+}
+
+.current-month-year {
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--text-main);
+    flex: 1;
+    text-align: center;
+}
+
+.date-nav-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.date-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--theme-blue);
+    color: var(--theme-blue);
+}
+
+.weekday-labels {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.weekday-labels div {
+    padding: 8px 0;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.calendar-day:hover:not(.disabled):not(.other-month) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--theme-blue);
+    color: var(--theme-blue);
+    transform: scale(1.05);
+}
+
+.calendar-day.other-month {
+    color: var(--text-muted);
+    opacity: 0.3;
+    cursor: default;
+}
+
+.calendar-day.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.calendar-day.today {
+    border-color: var(--theme-yellow);
+    color: var(--theme-yellow);
+    font-weight: bold;
+}
+
+.calendar-day.selected {
+    background: var(--theme-blue);
+    border-color: var(--theme-blue);
+    color: white;
+    font-weight: bold;
+}
+
+.calendar-day.overdue {
+    background: rgba(255, 59, 48, 0.15);
+    border-color: rgba(255, 59, 48, 0.4);
 }
 
 /* ── Scrollbar ───────────────────────────────────── */

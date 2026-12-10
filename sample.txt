@@ -1,24 +1,31 @@
 
-const DEFAULT_TASKS_HOME = {
-  0: [
-    { text: "5:30 AM–7:00 AM - Astral Projection ", done: false } //sleeping time
-  ],
-  1: [
-    { text: "7:00 AM–10:00 AM - Deep Work – Product ", done: false }, //work time
-    { text: "10:00 AM -10:30 AM - Break + Bath", done: false }, //Life
-    { text: "10:30 AM–12:00 PM - Marketing ", done: false } //marketing
-  ],
-  2: [
-    { text: "12:00 PM-2:00 PM - Lunch + movies/games ", done: false }, //1hr to life , 1hr to movies and games
-    { text: "2:00 PM–3:00 PM - Nap ", done: false }, //sleep time
-    { text: "3:00 PM–4:00 PM - Reading ", done: false }, //studies
-    { text: "4:00 PM–5:00 PM - Bug fixes ", done: false }, //work
-    { text: "5:00 PM–6:00 PM - Marketing ", done: false } //marketing time
-  ],
-  3: [
-    { text: "6:00 PM–8:00 PM - Dinner + life ", done: false }, //1hr to life and 1hr to movies and games 
-    { text: "8:00 PM–9:00 PM - Personal Projects(if any) ", done: false }, //work
-    { text: "9:00 PM–11:00 PM - Deep Work/Marketing ", done: false }, //2hrs to work and 1 to marketing 
-    { text: "11:00 PM–12:30 AM - Movies/Games ", done: false } //movies/games
-  ]
-};
+
+
+
+
+
+
+
+Added Just now
+3
+FEATreminder, like the ones with dates, or count downs  #prism
+
+
+
+
+
+Added Just now
+4
+FEATability to attach notes to tasks  #prism
+
+
+
+
+
+Added Just now
+5
+FEATprism to add tasks  #prism
+
+
+
+
