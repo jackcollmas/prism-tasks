@@ -50,13 +50,16 @@
                 { id: 'w1_3', time: '11:00 AM–1:00 PM', type: 'ai', text: 'BLANK', done: false }
             ],
             2: [
-                { id: 'w2_1', time: '1:00 PM–5:30 PM', type: 'ai', text: 'BLANK', done: false },
-                { id: 'w2_2', time: '5:30 PM–6:30 PM', type: 'life', text: 'Commute Home', done: false },
+                { id: 'w2_1', time: '1:00 PM–2:30 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_2', time: '2:30 PM–4:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_3', time: '4:00 PM–5:30 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_4', time: '5:30 PM–6:30 PM', type: 'life', text: 'Commute Home', done: false },
                 { id: 'w2_3', time: '6:30 PM–9:00 PM', type: 'life', text: 'Dinner + Chill', done: false }
             ],
             3: [
-                { id: 'w3_1', time: '9:00 PM–11:00 PM', type: 'ai', text: 'BLANK', done: false },
-                { id: 'w3_2', time: '11:00 PM–12:30 AM', type: 'life', text: 'Movies/Games', done: false }
+                { id: 'w3_1', time: '9:00 PM–10:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w3_2', time: '10:00 PM–11:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w3_3', time: '11:00 PM–12:30 AM', type: 'life', text: 'Movies/Games', done: false }
             ]
         },
         church: {
@@ -68,7 +71,9 @@
             2: [
                 { id: 'c2_1', time: '1:00 PM–2:00 PM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'c2_2', time: '2:00 PM–4:00 PM', type: 'life', text: 'Eat + Chill / Nap', done: false },
-                { id: 'c2_3', time: '4:00 PM–7:00 PM', type: 'ai', text: 'BLANK', done: false }
+                { id: 'c2_3', time: '4:00 PM–5:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'c2_4', time: '5:00 PM–6:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'c2_5', time: '6:00 PM–7:00 PM', type: 'ai', text: 'BLANK', done: false }
             ],
             3: [
                 { id: 'c3_1', time: '7:00 PM–8:30 PM', type: 'life', text: 'Dinner + Life', done: false },
