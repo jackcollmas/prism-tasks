@@ -478,6 +478,27 @@ function countTotalTasks() {
     return total;
 }
 
+function countOverdueTasks() {
+    // Count overdue tasks across all accounts (normal + pending only)
+    let count = 0;
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    
+    profiles.forEach(prof => {
+        const arr = getTodosArrayFor(prof.id);
+        arr.forEach(t => {
+            if ((t.status === 'normal' || t.status === 'pending') && t.dueDate) {
+                const due = new Date(t.dueDate);
+                due.setHours(0, 0, 0, 0);
+                if (due < now) {
+                    count++;
+                }
+            }
+        });
+    });
+    return count;
+}
+
 function render() {
     // Update profile header with task count
     updateProfileHeader();
@@ -487,6 +508,7 @@ function render() {
     items.forEach(item => item.remove());
 
     // Update tab buttons to show counts
+    const overdueCount = countOverdueTasks();
     tabBtns.forEach(btn => {
         const tab = btn.dataset.tab;
         let count = 0;
@@ -504,10 +526,17 @@ function render() {
         // Update button text to include count
         const originalText = btn.textContent.trim().split(' ')[0];
         const icon = btn.querySelector('i');
+        
+        // Add overdue indicator to Normal and Pending tabs
+        let overdueIndicator = '';
+        if ((tab === 'normal' || tab === 'pending') && overdueCount > 0) {
+            overdueIndicator = `<span style="margin-left: 4px; font-size: 0.7rem; color: var(--theme-red); font-weight: bold;" title="${overdueCount} overdue task(s)">⚠ ${overdueCount}</span>`;
+        }
+        
         if (tab === 'schedule') {
             btn.innerHTML = `${icon.outerHTML} ${originalText}`;
         } else {
-            btn.innerHTML = `${icon.outerHTML} ${originalText} <span style="font-size: 0.75rem; opacity: 0.7;">(${count})</span>`;
+            btn.innerHTML = `${icon.outerHTML} ${originalText} <span style="font-size: 0.75rem; opacity: 0.7;">(${count})</span>${overdueIndicator}`;
         }
     });
 
@@ -849,12 +878,21 @@ function render() {
                     recurringBadgeHtml = `<div class="recurring-badge" title="Repeats${freqText}"><i class="fa-solid fa-arrows-rotate"></i>${freqText}</div>`;
                 }
 
+                // Due date badge
+                let dueDateBadgeHtml = '';
+                if (todo.dueDate) {
+                    const dueDateInfo = getDueDateStatus(todo.dueDate);
+                    if (dueDateInfo) {
+                        dueDateBadgeHtml = `<div class="due-date-badge ${dueDateInfo.status}" title="${dueDateInfo.text}"><i class="fa-solid fa-calendar-days"></i> ${dueDateInfo.text}</div>`;
+                    }
+                }
+
                 el.innerHTML = `
                     ${checkboxHtml}
                     <div class="todo-number">${displayIndex}</div>
                     <div class="priority-badge ${priorityLabel}"></div>
                     <div class="todo-text">
-                        ${tagHtml}${recurringBadgeHtml}${escapeHtml(todo.text)}
+                        ${tagHtml}${recurringBadgeHtml}${dueDateBadgeHtml}${escapeHtml(todo.text)}
                         ${projectTagHtml}
                         ${ownerTagHtml}
                     </div>
@@ -1338,6 +1376,14 @@ confirmImportBtn.addEventListener('click', () => {
                     }
                 }
 
+                // Extract due date from text (e.g. @due:2024-12-25)
+                let dueDate = null;
+                const dueDateMatch = taskText.match(/@due:(\d{4}-\d{2}-\d{2})/);
+                if (dueDateMatch) {
+                    dueDate = new Date(dueDateMatch[1]).getTime();
+                    taskText = taskText.replace(dueDateMatch[0], '').trim();
+                }
+
                 if (taskText) {
                     const entry = {
                         id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
@@ -1346,6 +1392,7 @@ confirmImportBtn.addEventListener('click', () => {
                         priority,
                         tag,
                         project,
+                        dueDate,
                         addedAt: Date.now()
                     };
                     if (isArchived) {
@@ -1487,6 +1534,14 @@ confirmImportBtn.addEventListener('click', () => {
             }
         }
 
+        // Extract due date from text (e.g. @due:2024-12-25)
+        let dueDate = null;
+        const dueDateMatch = taskText.match(/@due:(\d{4}-\d{2}-\d{2})/);
+        if (dueDateMatch) {
+            dueDate = new Date(dueDateMatch[1]).getTime();
+            taskText = taskText.replace(dueDateMatch[0], '').trim();
+        }
+
         if (taskText) {
             const entry = {
                 id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
@@ -1495,6 +1550,7 @@ confirmImportBtn.addEventListener('click', () => {
                 priority,
                 tag,
                 project,
+                dueDate,
                 addedAt: Date.now()
             };
             if (isArchived) {
@@ -1555,7 +1611,8 @@ copyBtn.addEventListener('click', () => {
             const prioTag = getPriorityTag(t.priority || 'medium');
             const proj = t.project ? ` ${t.project}` : '';
             const tagPrefix = t.tag ? `[${t.tag}] ` : '';
-            return `${mark}${prioTag}${tagPrefix}${t.text}${proj}`;
+            const dueDate = t.dueDate ? ` @due:${new Date(t.dueDate).toISOString().split('T')[0]}` : '';
+            return `${mark}${prioTag}${tagPrefix}${t.text}${proj}${dueDate}`;
         });
 
         let profSection = `=== ACCOUNT: ${prof.name} [${prof.id}] ===\n`;
@@ -1760,7 +1817,8 @@ if (backupBtn) {
                 const prioTag = getPriorityTag(t.priority || 'medium');
                 const proj = t.project ? ` ${t.project}` : '';
                 const tagPrefix = t.tag ? `[${t.tag}] ` : '';
-                return `${mark}${prioTag}${tagPrefix}${t.text}${proj}`;
+                const dueDate = t.dueDate ? ` @due:${new Date(t.dueDate).toISOString().split('T')[0]}` : '';
+                return `${mark}${prioTag}${tagPrefix}${t.text}${proj}${dueDate}`;
             });
 
             let profSection = `=== ACCOUNT: ${prof.name} [${prof.id}] ===\n`;
