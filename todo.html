@@ -260,6 +260,18 @@
         </div>
     </div>
 
+    <!-- Task Note Editor Modal -->
+    <div id="noteModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <h3><i class="fa-solid fa-note-sticky" style="color: var(--theme-orange);"></i> Task Note</h3>
+            <textarea id="noteEditorTextarea" rows="8" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin: 15px 0; font-family: 'Space Mono', monospace; font-size: 0.95rem; outline: none; resize: vertical; line-height: 1.5;" placeholder="Add notes about this task..."></textarea>
+            <div class="modal-actions">
+                <button id="cancelNote" class="modal-btn cancel">Cancel</button>
+                <button id="confirmNote" class="modal-btn" style="background: var(--theme-orange); color: white;">Save Note</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Projects Modal -->
     <div id="projectsModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 500px;">

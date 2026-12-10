@@ -81,6 +81,9 @@ todos.forEach(t => {
     if (t.dueDate === undefined) {
         t.dueDate = null; // null means no due date
     }
+    if (t.taskNote === undefined) {
+        t.taskNote = null; // null means no note attached
+    }
 });
 archiveTodos.forEach(t => {
     if (t.project === undefined) {
@@ -97,6 +100,9 @@ archiveTodos.forEach(t => {
     }
     if (t.dueDate === undefined) {
         t.dueDate = null;
+    }
+    if (t.taskNote === undefined) {
+        t.taskNote = null;
     }
 });
 saveTodos();
@@ -175,6 +181,14 @@ const newNoteText = document.getElementById('newNoteText');
 const addNoteBtn = document.getElementById('addNoteBtn');
 const notesList = document.getElementById('notesList');
 const notesBadge = document.getElementById('notesBadge');
+
+// Task Note Editor elements
+const noteModal = document.getElementById('noteModal');
+const noteEditorTextarea = document.getElementById('noteEditorTextarea');
+const cancelNote = document.getElementById('cancelNote');
+const confirmNote = document.getElementById('confirmNote');
+let editingNoteId = null;
+let editingNoteProfileId = null;
 
 // Recurring elements
 const recurringBtn = document.getElementById('recurringBtn');
@@ -822,6 +836,9 @@ function render() {
                     <button class="action-btn btn-copy" onclick="copyTodo('${todo.id}'${ownerArg})" title="Copy task">
                         <i class="fa-solid fa-copy"></i>
                     </button>
+                    ${currentTab !== 'archive' ? `<button class="action-btn btn-note ${todo.taskNote ? 'has-note' : ''}" onclick="openNoteEditor('${todo.id}'${ownerArg})" title="${todo.taskNote ? 'Edit note' : 'Add note'}">
+                        <i class="fa-solid fa-note-sticky"></i>
+                    </button>` : ''}
                     ${currentTab !== 'archive' ? `<button class="action-btn btn-edit" onclick="openEdit('${todo.id}'${ownerArg})" title="Edit">
                         <i class="fa-solid fa-pen"></i>
                     </button>` : ''}
@@ -1097,6 +1114,19 @@ window.openEdit = function(id, ownerProfileId) {
         });
         editModal.classList.add('show');
         setTimeout(() => editText.focus(), 50);
+    }
+}
+
+window.openNoteEditor = function(id, ownerProfileId) {
+    const profId = ownerProfileId || activeProfileId;
+    const arr = getTodosArrayFor(profId);
+    const todo = arr.find(t => t.id === id);
+    if (todo) {
+        editingNoteId = id;
+        editingNoteProfileId = profId;
+        noteEditorTextarea.value = todo.taskNote || '';
+        noteModal.classList.add('show');
+        setTimeout(() => noteEditorTextarea.focus(), 50);
     }
 }
 
@@ -1693,6 +1723,40 @@ if (editDueDateBtn) {
         });
     });
 }
+
+// Task Note Editor Logic
+cancelNote.addEventListener('click', () => {
+    noteModal.classList.remove('show');
+    editingNoteId = null;
+    editingNoteProfileId = null;
+});
+
+confirmNote.addEventListener('click', () => {
+    if (!editingNoteId) return;
+
+    const profId = editingNoteProfileId || activeProfileId;
+    const arr = getTodosArrayFor(profId);
+    const todo = arr.find(t => t.id === editingNoteId);
+    if (todo) {
+        const noteText = noteEditorTextarea.value.trim();
+        const prevNote = todo.taskNote;
+        todo.taskNote = noteText || null; // Store null if empty
+        
+        if (!prevNote && noteText) {
+            logActivityFor(profId, 'NOTE', `Added note to "${todo.text}"`);
+        } else if (prevNote && !noteText) {
+            logActivityFor(profId, 'NOTE', `Removed note from "${todo.text}"`);
+        } else if (prevNote && noteText) {
+            logActivityFor(profId, 'NOTE', `Updated note for "${todo.text}"`);
+        }
+        
+        setTodosArrayFor(profId, arr);
+        render();
+    }
+    noteModal.classList.remove('show');
+    editingNoteId = null;
+    editingNoteProfileId = null;
+});
 
 // Priority dot click logic (input row)
 priorityDots.forEach(dot => {

@@ -691,6 +691,8 @@ body {
 .btn-finish:hover   { color: var(--theme-green); }
 .btn-undo:hover     { color: var(--theme-blue); }
 .btn-copy:hover     { color: var(--theme-yellow); }
+.btn-note:hover     { color: var(--theme-orange); }
+.btn-note.has-note  { color: var(--theme-orange); opacity: 1; }
 .btn-edit:hover     { color: var(--theme-blue); }
 .btn-delete:hover   { color: var(--theme-red); }
 
