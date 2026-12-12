@@ -2131,6 +2131,42 @@ function renderNotes() {
             updateNotesBadge();
         });
 
+        const editBtn = document.createElement('button');
+        editBtn.innerHTML = '<i class="fa-solid fa-pen"></i>';
+        editBtn.style.cssText = 'background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; transition: color 0.2s ease;';
+        editBtn.title = 'Edit note';
+        editBtn.addEventListener('mouseenter', () => { editBtn.style.color = 'var(--theme-blue)'; });
+        editBtn.addEventListener('mouseleave', () => { editBtn.style.color = 'var(--text-muted)'; });
+        editBtn.addEventListener('click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = note.text;
+            ta.rows = 3;
+            ta.style.cssText = 'width: 100%; background: #1e1e1e; color: var(--text-main); border: 1px solid var(--theme-blue); border-radius: 6px; padding: 8px; font-family: "Space Mono", monospace; font-size: 0.85rem; outline: none; box-sizing: border-box; margin-top: 24px; resize: vertical;';
+            const btnRow = document.createElement('div');
+            btnRow.style.cssText = 'display: flex; gap: 6px; margin-top: 6px;';
+            const saveEdit = document.createElement('button');
+            saveEdit.textContent = 'Save';
+            saveEdit.style.cssText = 'background: var(--theme-blue); color: #fff; border: none; border-radius: 5px; padding: 4px 10px; font-family: "Space Mono", monospace; font-size: 0.75rem; cursor: pointer;';
+            const cancelEdit = document.createElement('button');
+            cancelEdit.textContent = 'Cancel';
+            cancelEdit.style.cssText = 'background: #333; color: var(--text-muted); border: none; border-radius: 5px; padding: 4px 10px; font-family: "Space Mono", monospace; font-size: 0.75rem; cursor: pointer;';
+            saveEdit.addEventListener('click', () => {
+                const val = ta.value.trim();
+                if (val) {
+                    notes[index].text = val;
+                    saveNotes();
+                }
+                renderNotes();
+            });
+            cancelEdit.addEventListener('click', () => renderNotes());
+            btnRow.appendChild(saveEdit);
+            btnRow.appendChild(cancelEdit);
+            text.replaceWith(ta);
+            ta.after(btnRow);
+            ta.focus();
+        });
+
+        actions.appendChild(editBtn);
         actions.appendChild(copyBtn);
         actions.appendChild(deleteBtn);
         item.appendChild(text);
@@ -2500,9 +2536,37 @@ function renderProfileDropdown() {
             const profId = btn.dataset.id;
             const target = profiles.find(p => p.id === profId);
             if (!target) return;
-            if (confirm(`Are you sure you want to delete account "${target.name}" and all its tasks? This cannot be undone.`)) {
-                deleteProfile(profId);
+            let delModal = document.getElementById('deleteProfileModal');
+            if (!delModal) {
+                delModal = document.createElement('div');
+                delModal.id = 'deleteProfileModal';
+                delModal.className = 'modal-overlay';
+                delModal.innerHTML = `
+                    <div class="modal-content" style="max-width:420px;text-align:left;">
+                        <h3 style="margin-top:0;"><i class="fa-solid fa-trash-can" style="color:var(--theme-red);"></i> Delete Account</h3>
+                        <p id="delProfMsg" style="color:var(--text-muted);font-size:0.88rem;margin:14px 0 20px;"></p>
+                        <div class="modal-actions">
+                            <button id="cancelDelProfBtn" class="modal-btn cancel">Cancel</button>
+                            <button id="confirmDelProfBtn" class="modal-btn" style="background:var(--theme-red);color:#fff;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(delModal);
+                delModal.addEventListener('click', (ev) => {
+                    if (ev.target === delModal) delModal.classList.remove('show');
+                });
+                document.getElementById('cancelDelProfBtn').addEventListener('click', () => {
+                    delModal.classList.remove('show');
+                });
             }
+            document.getElementById('delProfMsg').textContent = `Are you sure you want to delete "${target.name}" and all its tasks? This cannot be undone.`;
+            const confirmBtn = document.getElementById('confirmDelProfBtn');
+            confirmBtn.onclick = () => {
+                delModal.classList.remove('show');
+                deleteProfile(profId);
+            };
+            profileDropdown.classList.remove('show');
+            delModal.classList.add('show');
         });
     });
 }
