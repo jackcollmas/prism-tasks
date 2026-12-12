@@ -213,30 +213,30 @@
             .sort((a, b) => (pOrder[a.priority] ?? 2) - (pOrder[b.priority] ?? 2));
     }
 
-    function getAiTaskForItem(item, aiCache, blockId) {
+    function getAiTaskForItem(item, aiCache, usedCurrentIds = null) {
         const q = aiCache.queues?.[item.id];
-        if (Array.isArray(q) && q.length > 0) {
-            const resolved = [];
-            for (const entry of q) {
-                const open = getOpenTasksForProfile(entry.profileId);
-                const found = open.find(t => String(t.id) === String(entry.taskId));
-                if (found) {
-                    const prof = profiles.find(p => p.id === entry.profileId);
-                    resolved.push({ task: found, profileId: entry.profileId, profileName: prof?.name || '', reason: entry.reason || '' });
-                }
-            }
-            if (resolved.length > 0) return { current: resolved[0] || null, upcoming: resolved[1] || null };
-        }
+        if (!Array.isArray(q) || q.length === 0) return { current: null, upcoming: null };
 
-        // Fallback: if AI didn't fill this slot, pull top tasks from accounts assigned to this block
-        const assigned = profiles.filter(p => p.blockId === blockId);
-        const fallback = [];
-        assigned.forEach(p => {
-            getOpenTasksForProfile(p.id).forEach(t => {
-                fallback.push({ task: t, profileId: p.id, profileName: p.name, reason: 'Top priority in block account' });
-            });
-        });
-        return { current: fallback[0] || null, upcoming: fallback[1] || null };
+        const resolved = [];
+        for (const entry of q) {
+            const open = getOpenTasksForProfile(entry.profileId);
+            const found = open.find(t => String(t.id) === String(entry.taskId));
+            if (found) {
+                const prof = profiles.find(p => p.id === entry.profileId);
+                resolved.push({ task: found, profileId: entry.profileId, profileName: prof?.name || '', reason: entry.reason || '' });
+            }
+        }
+        if (resolved.length === 0) return { current: null, upcoming: null };
+
+        let currentIdx = 0;
+        if (usedCurrentIds) {
+            const unusedIdx = resolved.findIndex(r => !usedCurrentIds.has(String(r.task.id)));
+            if (unusedIdx !== -1) currentIdx = unusedIdx;
+            usedCurrentIds.add(String(resolved[currentIdx].task.id));
+        }
+        const current = resolved[currentIdx] || null;
+        const upcoming = resolved.find((r, idx) => idx !== currentIdx) || null;
+        return { current, upcoming };
     }
 
     function completeTaskInProfile(profileId, taskId) {
@@ -459,6 +459,7 @@
             + (isAiLoading ? `<div class="sched-msg ai sched-loading-msg"><i class="fa-solid fa-spinner fa-spin"></i> Prism is thinking...</div>` : '');
 
         const debts = loadDebts();
+        const usedCurrentIds = new Set();
         const blocksHtml = BLOCK_META.map(b => {
             const items = blocks[b.id] || [];
             const bPast = items.filter(i => getSlotTimeState(i.time) === 'past').length;
@@ -491,7 +492,7 @@
                         </div>
                     `;
                 }
-                const { current, upcoming } = getAiTaskForItem(item, aiCache, b.id);
+                const { current, upcoming } = getAiTaskForItem(item, aiCache, usedCurrentIds);
                 return `
                     <div class="sched-hour-ai-box state-${slotState}">
                         <div class="sched-hour-row">
