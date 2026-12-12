@@ -8,21 +8,28 @@
     const AI_CACHE_KEY = 'prism_schedule_ai_cache';
     const CHAT_KEY = 'prism_schedule_chat';
     const CHAT_OPEN_KEY = 'prism_schedule_chat_open';
+    const DEBTS_KEY = 'prism_time_debts';
+    const BLOCK_ACCOUNTS_KEY = 'prism_block_accounts';
 
     let activeAbortController = null;
     let isAiLoading = false;
     let expandedBlock = null;
+    let showBorrowForm = false;
 
     const BLOCK_META = [
-        { id: 0, short: 'B1', name: 'Early Morning', time: '3:00 AM – 7:00 AM', color: '#b047ff' },
-        { id: 1, short: 'B2', name: 'Morning Block', time: '7:00 AM – 1:00 PM', color: '#e8ff47' },
-        { id: 2, short: 'B3', name: 'Afternoon Block', time: '1:00 PM – 7:00 PM', color: '#ff6b35' },
-        { id: 3, short: 'B4', name: 'Night Block', time: '7:00 PM – 12:00 AM', color: '#47c4ff' }
+        { id: 0, short: 'B1', name: 'Early Morning · Learn', time: '3:00 AM – 7:00 AM', color: '#b047ff' },
+        { id: 1, short: 'B2', name: 'Morning Block · Code', time: '7:00 AM – 1:00 PM', color: '#e8ff47' },
+        { id: 2, short: 'B3', name: 'Afternoon Block · Updates', time: '1:00 PM – 7:00 PM', color: '#ff6b35' },
+        { id: 3, short: 'B4', name: 'Night Block · Edit Videos', time: '7:00 PM – 12:00 AM', color: '#47c4ff' }
     ];
 
     const PRESETS = {
         home: {
-            0: [{ id: 'h0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }],
+            0: [
+                { id: 'h0_0', time: '4:00 AM–4:30 AM', type: 'life', text: 'Pray', done: false },
+                { id: 'h0_0b', time: '4:30 AM–5:30 AM', type: 'life', text: 'Read', done: false },
+                { id: 'h0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }
+            ],
             1: [
                 { id: 'h1_1', time: '7:00 AM–10:00 AM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'h1_2', time: '10:00 AM–10:30 AM', type: 'life', text: 'Break + Bath', done: false },
@@ -43,27 +50,37 @@
             ]
         },
         work: {
-            0: [{ id: 'w0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }],
+            0: [
+                { id: 'w0_0', time: '4:00 AM–4:30 AM', type: 'life', text: 'Pray', done: false },
+                { id: 'w0_0b', time: '4:30 AM–5:30 AM', type: 'life', text: 'Read', done: false },
+                { id: 'w0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }
+            ],
             1: [
                 { id: 'w1_1', time: '7:00 AM–8:30 AM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'w1_2', time: '8:30 AM–11:00 AM', type: 'life', text: 'Prepare, Cook, Bath & Commute to Work', done: false },
                 { id: 'w1_3', time: '11:00 AM–1:00 PM', type: 'ai', text: 'BLANK', done: false }
             ],
             2: [
-                { id: 'w2_1', time: '1:00 PM–2:30 PM', type: 'ai', text: 'BLANK', done: false },
-                { id: 'w2_2', time: '2:30 PM–4:00 PM', type: 'ai', text: 'BLANK', done: false },
-                { id: 'w2_3', time: '4:00 PM–5:30 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_1', time: '1:00 PM–2:20 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_1b', time: '2:20 PM–2:40 PM', type: 'life', text: 'Micro Break', done: false },
+                { id: 'w2_2', time: '2:40 PM–4:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w2_2b', time: '4:00 PM–4:20 PM', type: 'life', text: 'Micro Break', done: false },
+                { id: 'w2_3', time: '4:20 PM–5:30 PM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'w2_4', time: '5:30 PM–6:30 PM', type: 'life', text: 'Commute Home', done: false },
-                { id: 'w2_3', time: '6:30 PM–9:00 PM', type: 'life', text: 'Dinner + Chill', done: false }
+                { id: 'w2_5', time: '6:30 PM–8:30 PM', type: 'life', text: 'Dinner + Chill', done: false }
             ],
             3: [
-                { id: 'w3_1', time: '9:00 PM–10:00 PM', type: 'ai', text: 'BLANK', done: false },
+                { id: 'w3_1', time: '8:30 PM–10:00 PM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'w3_2', time: '10:00 PM–11:00 PM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'w3_3', time: '11:00 PM–12:30 AM', type: 'life', text: 'Movies/Games', done: false }
             ]
         },
         church: {
-            0: [{ id: 'c0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }],
+            0: [
+                { id: 'c0_0', time: '4:00 AM–4:30 AM', type: 'life', text: 'Pray', done: false },
+                { id: 'c0_0b', time: '4:30 AM–5:30 AM', type: 'life', text: 'Read', done: false },
+                { id: 'c0_1', time: '5:30 AM–7:00 AM', type: 'life', text: 'Astral Projection / Wake', done: false }
+            ],
             1: [
                 { id: 'c1_1', time: '7:00 AM–8:00 AM', type: 'ai', text: 'BLANK', done: false },
                 { id: 'c1_2', time: '8:00 AM–1:00 PM', type: 'life', text: 'Church + Commute Home', done: false }
@@ -144,6 +161,37 @@
 
     function saveAiCache(cache) {
         localStorage.setItem(AI_CACHE_KEY, JSON.stringify(cache));
+    }
+
+    function loadBlockAccounts() {
+        try { return JSON.parse(localStorage.getItem(BLOCK_ACCOUNTS_KEY)) || {}; }
+        catch { return {}; }
+    }
+
+    function saveBlockAccounts(map) {
+        localStorage.setItem(BLOCK_ACCOUNTS_KEY, JSON.stringify(map));
+    }
+
+    function loadDebts() {
+        try { return JSON.parse(localStorage.getItem(DEBTS_KEY)) || []; }
+        catch { return []; }
+    }
+
+    function saveDebts(debts) {
+        localStorage.setItem(DEBTS_KEY, JSON.stringify(debts));
+    }
+
+    function addTimeDebt(fromBlockId, toBlockId, minutes) {
+        const mins = Number(minutes);
+        if (!Number.isFinite(mins) || mins <= 0 || fromBlockId === toBlockId) return;
+        const debts = loadDebts();
+        const existing = debts.find(d => d.fromBlockId === fromBlockId && d.toBlockId === toBlockId);
+        if (existing) {
+            existing.minutes += mins;
+        } else {
+            debts.push({ id: 'debt_' + Date.now(), fromBlockId, toBlockId, minutes: mins });
+        }
+        saveDebts(debts);
     }
 
     function loadChat() {
@@ -279,10 +327,17 @@
         const mode = getMode();
         const blocks = loadBlocks(mode);
         const blankSlots = [];
-        Object.values(blocks).forEach(arr => {
-            arr.forEach(item => {
+        Object.keys(blocks).forEach(bId => {
+            const matchedProfileIds = profiles.filter(p => p.blockId === Number(bId)).map(p => p.id);
+            (blocks[bId] || []).forEach(item => {
                 if (item.type === 'ai') {
-                    blankSlots.push({ id: item.id, timeRange: item.time, label: item.text, profileIds: [] });
+                    blankSlots.push({
+                        id: item.id,
+                        blockId: Number(bId),
+                        timeRange: item.time,
+                        label: item.text,
+                        profileIds: matchedProfileIds
+                    });
                 }
             });
         });
@@ -311,6 +366,8 @@
                 signal: activeAbortController.signal,
                 body: JSON.stringify({
                     currentTime: new Date().toLocaleString(),
+                    currentBlockId: getCurrentBlockIndex(),
+                    debts: loadDebts(),
                     contextNote: `Mode: ${mode.toUpperCase()}. ${msg}`,
                     messages: chat.slice(-10),
                     slots: blankSlots,
@@ -322,6 +379,9 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'AI request failed');
 
+            if (data.borrowTime && data.borrowTime.minutes) {
+                addTimeDebt(Number(data.borrowTime.fromBlockId), Number(data.borrowTime.toBlockId), Number(data.borrowTime.minutes));
+            }
             if (data.updatedBlocks && typeof data.updatedBlocks === 'object') {
                 Object.keys(data.updatedBlocks).forEach(bId => {
                     if (Array.isArray(data.updatedBlocks[bId])) {
@@ -388,11 +448,25 @@
             : `<div class="sched-msg ai">Hey, I'm <strong>Prism</strong>. Tell me your vibe or ask me to fill your <code>BLANK</code> slots!</div>`)
             + (isAiLoading ? `<div class="sched-msg ai sched-loading-msg"><i class="fa-solid fa-spinner fa-spin"></i> Prism is thinking...</div>` : '');
 
+        const debts = loadDebts();
         const blocksHtml = BLOCK_META.map(b => {
             const items = blocks[b.id] || [];
             const bPast = items.filter(i => getSlotTimeState(i.time) === 'past').length;
             const status = b.id < currentIdx ? 'PAST' : (b.id === currentIdx ? 'CURRENT' : 'UPCOMING');
             const isOpen = expandedBlock === b.id;
+            const blockDebts = debts.filter(d => d.toBlockId === b.id);
+            const debtsHtml = blockDebts.map(d => {
+                const fromName = BLOCK_META.find(m => m.id === d.fromBlockId)?.name?.split('·')[1]?.trim() || `B${d.fromBlockId + 1}`;
+                return `
+                    <div class="sched-debt-bar">
+                        <span>⏱ Repay <strong>${d.minutes}m</strong> → ${esc(fromName)}</span>
+                        <div style="display:flex;gap:6px;">
+                            <button class="sched-btn-done" data-debt-clear="${d.id}">Paid</button>
+                            <button class="sched-btn-skip" data-debt-clear="${d.id}">Cancel</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
 
             const itemsHtml = items.map(item => {
                 const slotState = getSlotTimeState(item.time);
@@ -435,7 +509,7 @@
                         </div>
                         <span class="sched-status-pill ${status.toLowerCase()}">${status}</span>
                     </div>
-                    ${isOpen ? `<div class="sched-hour-list">${itemsHtml}</div>` : ''}
+                    ${isOpen ? `<div class="sched-hour-list">${debtsHtml}${itemsHtml}</div>` : (debtsHtml ? `<div class="sched-hour-list">${debtsHtml}</div>` : '')}
                 </div>
             `;
         }).join('');
@@ -446,9 +520,26 @@
                     ${['home', 'work', 'church'].map(m =>
                         `<button class="sched-mode-btn ${mode === m ? 'active' : ''}" data-mode="${m}">${m.toUpperCase()}</button>`
                     ).join('')}
-                    <button id="togglePrismChatBtn" class="sched-prism-toggle" style="margin-left:auto;">
+                    <button id="toggleBorrowBtn" class="sched-prism-toggle" style="margin-left:auto;border-color:rgba(255,107,53,0.45);color:#fdba74;background:rgba(255,107,53,0.12);">
+                        ⇄ Borrow
+                    </button>
+                    <button id="togglePrismChatBtn" class="sched-prism-toggle">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> ${isChatOpen ? 'Close Prism' : 'Chat with Prism'}
                     </button>
+                </div>
+
+                <div class="sched-debt-bar" style="display:${showBorrowForm ? 'flex' : 'none'};flex-wrap:wrap;gap:8px;">
+                    <select id="borrowFromSel" class="sched-select-profile">
+                        ${BLOCK_META.map(b => `<option value="${b.id}" ${b.id === currentIdx ? 'selected' : ''}>From: ${b.short} (${b.name.split('·')[1]?.trim() || b.name})</option>`).join('')}
+                    </select>
+                    <select id="borrowToSel" class="sched-select-profile">
+                        ${BLOCK_META.map(b => `<option value="${b.id}">Owe: ${b.short} (${b.name.split('·')[1]?.trim() || b.name})</option>`).join('')}
+                    </select>
+                    <input type="number" id="borrowHoursInput" class="sched-num-input" value="0" min="0" placeholder="hr">
+                    <span style="font-size:0.75rem;color:var(--text-muted);">hr</span>
+                    <input type="number" id="borrowMinsInput" class="sched-num-input" value="30" min="0" placeholder="min">
+                    <span style="font-size:0.75rem;color:var(--text-muted);">min</span>
+                    <button id="borrowSubmitBtn" class="sched-btn-done">Add</button>
                 </div>
 
                 <div class="sched-progress-card">
@@ -471,7 +562,7 @@
                     </div>
                     <div class="sched-chat-messages" id="schedChatMessages">${chatHtml}</div>
                     <div class="sched-chat-input-row">
-                        <input type="text" id="schedChatInput" placeholder="Tell Prism what changed..." ${isAiLoading ? 'disabled' : ''}>
+                        <input type="text" id="schedChatInput" autocomplete="off" placeholder="Tell Prism what changed..." ${isAiLoading ? 'disabled' : ''}>
                         ${isAiLoading
                             ? `<button class="sched-chat-cancel" id="schedChatCancel">Cancel</button>`
                             : `<button class="sched-chat-send" id="schedChatSend">Send</button>`}
@@ -519,10 +610,42 @@
             });
         });
 
+        container.querySelectorAll('[data-tag-block]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const bId = btn.dataset.tagBlock;
+                const pId = btn.dataset.tagProf;
+                const map = loadBlockAccounts();
+                const list = map[bId] || [];
+                map[bId] = list.includes(pId) ? list.filter(x => x !== pId) : [...list, pId];
+                saveBlockAccounts(map);
+                window.renderScheduleView();
+            });
+        });
+
+        container.querySelectorAll('[data-debt-clear]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                saveDebts(loadDebts().filter(d => d.id !== btn.dataset.debtClear));
+                window.renderScheduleView();
+            });
+        });
+
         container.querySelectorAll('[data-ai-skip]').forEach(btn => {
             btn.addEventListener('click', () => skipAiItem(btn.dataset.aiSkip, btn.dataset.task));
         });
 
+        document.getElementById('toggleBorrowBtn')?.addEventListener('click', () => {
+            showBorrowForm = !showBorrowForm;
+            window.renderScheduleView();
+        });
+        document.getElementById('borrowSubmitBtn')?.addEventListener('click', () => {
+            const fromId = Number(document.getElementById('borrowFromSel').value);
+            const toId = Number(document.getElementById('borrowToSel').value);
+            const hrs = Number(document.getElementById('borrowHoursInput').value) || 0;
+            const mins = Number(document.getElementById('borrowMinsInput').value) || 0;
+            addTimeDebt(fromId, toId, hrs * 60 + mins);
+            showBorrowForm = false;
+            window.renderScheduleView();
+        });
         document.getElementById('togglePrismChatBtn')?.addEventListener('click', () => {
             localStorage.setItem(CHAT_OPEN_KEY, isChatOpen ? 'false' : 'true');
             window.renderScheduleView();

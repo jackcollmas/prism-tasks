@@ -1,31 +1,146 @@
+=== ACCOUNT: Personal [default] ===  learn 
+[]  [LOW] [FEAT] piazza assignment to be submitted on the 14th
+[]  [~MED] [FEAT] start looking into your school for exams
+[]  [~MED] [FEAT] Reset the tecno spark 7
+[]  [~MED] [FEAT] Start relearning igbo, from youtube this time
+[x] [~MED] [FEAT] Sew eyemask
+[x] [~MED] [FEAT] Spiritual realm
+[x] [~MED] [FEAT] Log on myairy
+[x] [~MED] [FEAT] Church
+[x] [~MED] [FEAT] Ap Logger
+[x] [~MED] [FEAT] Timely
+[x] [!HIGH] [FEAT] do that onepass thing
+[x] [!HIGH] [FEAT] Finish task on myage
+[x] [~MED] [FEAT] Do that ton gram thing
+[x] [~MED] [FEAT] Calculate funds on finlife, naija999
+[x] [~MED] [FEAT] Check that onedosh update
+[x] [~MED] [FEAT] pay soski for the assignment, or do it yourself
+[x] [~MED] [FEAT] akp project
+[x] [~MED] [FEAT] that 2 days update
+[x] [~MED] [BOOST] new feature on prism  something , daily task
+[x] [~MED] [FEAT] mummycookies video
+[x] [!!!CRITICAL] [FEAT] myage
+[x] [~MED] [FEAT] Wash clothes
+[x] [~MED] [FEAT] Create Schedule
+[x] [~MED] [FEAT] mummy market app
+[x] [~MED] [FEAT] ONEFOOTBALL
+[x] [~MED] [FEAT] Work on  your project, make all necessary corrections
+[x] [!HIGH] [FEAT] Look up MLH
+[x] [~MED] [FEAT] Timely
+[x] [~MED] [FEAT] DIY EYE MASK
+
+--- NOTES ---
+[N] 1796477216457 | 4 fri dwc
+[N] 1796477192280 | I was awoken to fry fish
+[N] 1796163206009 | o didnt do that ton fish thing because i dont stand a chance
+[N] 1796153461429 | photopea
 
 
 
+=== ACCOUNT: Portfolio [prof_mwp6cy4tmybl] ===  --coding
+[]  [~MED] [FEAT] build new portfolio pieces for that kind od thing
+[]  [!HIGH] [FIX] uPDATE iMAGES
+[]  [!HIGH] [FIX] fIX WORDING
+[]  [!HIGH] [FIX] oPTIMIZE
+[]  [!HIGH] [FIX] mAKE IT LOOOK MORE POLISHED
+[]  [~MED] [FIX] work on your websites , sitemaps
+[]  [~MED] [FEAT] update images in the reading circle
+[]  [~MED] [FEAT] build movie websites
+[?] [!HIGH] [FIX] tRACK VIEWS with vercel
+[?] [!HIGH] [FIX] RREMOVE THAT TERMINAL BLOCK
+[x] [~MED] [FEAT] greenline hider
+
+
+=== ACCOUNT: Videos [prof_mwtnpm9qvz6s] === --capcut
+# projects: #see
+
+[]  [~MED] [FEAT] i want to pray #see
+[]  [~MED] [FEAT] s1 e3 kiss , the bous
+[]  [~MED] [FEAT] who will save tenski
+[x] [LOW] [FEAT] kill 6 or 7 - jason mamoa #see
+[x] [LOW] [FEAT] You still play GTA SA
+[x] [LOW] [FEAT] scripts and plots and all that video
+[x] [~MED] [FEAT] define women, s1 e7 40:40 46:00
+[x] [~MED] [FEAT] how it feels to listen to tenski on shuffle
+
+--- NOTES ---
+[N] 1795462070472 | Concentrate
+[N] 1795462063075 | Showing Up
 
 
 
+=== ACCOUNT: MotionG [prof_mx7ftrfo9b8r] === --capcut
+[]  [LOW] [BOOST] ANOTher day in paradise
+[]  [~MED] [FEAT] money so big yeat
+[]  [~MED] [FEAT] beat transition , from tun tun tun , to fein
+[]  [~MED] [FEAT] how to do lyrics video'ss
+[]  [~MED] [FEAT] complete video on capcut
 
 
-Added Just now
-3
-FEATreminder, like the ones with dates, or count downs  #prism
+=== ACCOUNT: UPDATES💸🤑 [prof_mxajht3koabo] ===  --updates
+[]  [!HIGH] [FEAT] Triumph arcade
+[]  [~MED] [FEAT] look into forex, deriv trading and all that
+[]  [~MED] [FEAT] try ngawin
+[]  [~MED] [FEAT] Phrendly: Yes. It is a social chatting and flirting app
+[]  [~MED] [FEAT] Alignerr: Yes. train AI
+[]  [~MED] [FEAT] Kalshi
+[]  [~MED] [FEAT] we ward
+[]  [~MED] [FEAT] yohealth
+[]  [~MED] [FEAT] check those groups and usernames on myage
+[]  [LOW] [FEAT] Look into makefun
+[x] [~MED] [FEAT] KobCard
+[x] [~MED] [FEAT] NGBET
+[x] [~MED] [FEAT] BC GAME
+[x] [~MED] [FEAT] glynt
+[x] [!HIGH] [FEAT] myage task
+[x] [~MED] [FEAT] ONEFOOTBALL
+[x] [!HIGH] [FEAT] myage task
+[x] [!HIGH] [FEAT] myage task
+[x] [~MED] [FEAT] check cardcosmic, razergold
+[x] [!HIGH] [FEAT] Transocks vpn ?
+[x] [!HIGH] [FEAT] look into https://site.1q.com/
+[x] [!HIGH] [FEAT] doubao ai chatbot
+[x] [!HIGH] [FEAT] Redbubble upload
+[x] [!HIGH] [FEAT] Givingli for giftcards
+[x] [!HIGH] [FEAT] RipRival: Yes (gambling/collectibles)
+[x] [!HIGH] [FEAT] Goldbet: Yes (gambling)
+[x] [!HIGH] [FEAT] Gener8: Yes (indirectly, via gift cards/rewards).
+[x] [~MED] [FEAT] glynx
+[x] [!HIGH] [FEAT] Fetch (Fetch Rewards)
+[x] [~MED] [FEAT] Zenora
+[x] [~MED] [FEAT] ONEFOOTBALL
+[x] [~MED] [FEAT] try that ahealth again
+[x] [~MED] [FEAT] loook at those sms websites for potential updatyes
+[x] [!HIGH] [FEAT] BC (BC.Game): Yes (gambling).
+[x] [!HIGH] [FEAT] Benjamin: Yes (US-focused).
+[x] [!HIGH] [FEAT] CrownCards: Yes (gambling/collectibles).
+[x] [~MED] [FEAT] Depop
+[x] [~MED] [FEAT] Clubhouse contributor reward program
+[x] [~MED] [FEAT] Kale UGC
+[x] [~MED] [FEAT] WIN BONANZA
+[x] [~MED] [FEAT] evidation -benrowan
+[x] [~MED] [FEAT] one prive
+[x] [~MED] [FEAT] MLH
+
+--- NOTES ---
+[N] 1796538601439 | https://onlinesim.io/free_numbers/usa\n\nhttps://app.textverified.com/verifications?limit=10&key=&pg_no=0&pg_dir=forward\n\nhttps://smspool.net/?r=EQJCWUHwdS
 
 
 
+=== ACCOUNT: PROJECTS [prof_mxd68nfgqa9w] ===  -- this is coding 
+# projects: #bequest, #bumpdetector, #cashscout, #eonlearn, #market, #prism
 
-
-Added Just now
-4
-FEATability to attach notes to tasks  #prism
-
-
-
-
-
-Added Just now
-5
-FEATprism to add tasks  #prism
-
-
-
-
+[]  [~MED] [FEAT] App to track goods ..acoustics1938...
+[]  [~MED] [FEAT] Greenline hider
+[]  [~MED] [FEAT] ogimage to marketledget #bequest
+[]  [~MED] [FEAT] darkmode to bequest #bequest
+[]  [~MED] [FEAT] BUMP UI , when driving #bumpdetector
+[]  [~MED] [FEAT] add ogimage to bequest #bequest
+[x] [~MED] [FEAT] All projects should be exported  wherther or not there is a task with them #prism
+[x] [~MED] [FEAT] competed tasks should be i one plac eand sorted just liek we do pending #prism
+[x] [~MED] [FEAT] reminder, like the ones with dates, or count downs #prism
+[x] [~MED] [FEAT] total amount of tasks #prism
+[x] [~MED] [FEAT] CODE VIBRATION, THREE IDES INTO ONE
+[x] [~MED] [FEAT] Feasibility of Greenline screen
+[x] [~MED] [FEAT] Bumpdectr as .apk
+[x] [~MED] [FEAT] BUMP DETECTOR AS PWA

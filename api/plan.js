@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { contextNote = '', currentTime = '', messages = [], slots = [], blocks = null, currentQueues = {}, tasksByProfile = {} } = req.body || {};
+    const { contextNote = '', currentTime = '', currentBlockId = 0, debts = [], messages = [], slots = [], blocks = null, currentQueues = {}, tasksByProfile = {} } = req.body || {};
 
     const systemPrompt = `You are Prism, a sharp, practical personal schedule assistant inside Prism Tasks.
 The user gets overwhelmed by seeing too many tasks at once.
@@ -26,12 +26,14 @@ Your job:
 1. Chat naturally as Prism. If they say they woke up late, want to swap tasks, want to game, or ask for suggestions, adapt!
 2. You CAN edit their schedule for TODAY (e.g. shift times from 3pm to end of day, remove a hardcoded "life" item, or turn a "life" slot into an "ai" slot) by returning "updatedBlocks". IMPORTANT: If you change or replace ANY item in a block (like replacing "Dinner + Life" with a task), you MUST return that block's FULL updated array in "updatedBlocks" with that item's "type" set to "ai" and "text": "BLANK", AND include its task queue in "queues[item.id]".
 3. For EACH "ai" slot, order the open tasks from their Prism Tasks accounts into a smart queue — most appropriate/urgent/doable first. If the user asks to put a specific task as the "next" task in a slot, place that task at index 1 (right after the current task) in "queues[slotId]".
-4. Keep reasons ultra-short (max 10 words).
+4. TIME BORROWING: Block IDs are 0=Learn, 1=Code, 2=Updates, 3=Edit Videos. If the user says "borrow 30 mins from updates" (or "borrow an additional 10 mins from updates"), return "borrowTime": { "fromBlockId": currentBlockId, "toBlockId": 2, "minutes": 30 }. (fromBlockId is the block giving up time, toBlockId is the block that owes it back).
+5. Keep reasons ultra-short (max 10 words).
 
 Return ONLY valid JSON with this exact shape:
 {
   "reply": "Conversational, helpful reply as Prism (1-3 short sentences)",
   "updatedBlocks": null or { "2": [ { "id": "h2_1", "time": "3:00 PM–4:00 PM", "type": "ai", "text": "BLANK" } ] },
+  "borrowTime": null or { "fromBlockId": 0, "toBlockId": 2, "minutes": 30 },
   "queues": {
     "<slotId>": [
       { "profileId": "...", "taskId": "...", "reason": "short reason" }
@@ -48,6 +50,8 @@ Return ONLY valid JSON with this exact shape:
         timeRange: s.timeRange,
         profileIds: s.profileIds
       })),
+      currentBlockId,
+      debts,
       blocks,
       currentQueues,
       tasksByProfile
@@ -83,6 +87,7 @@ Return ONLY valid JSON with this exact shape:
     return res.status(200).json({
       reply: parsed.reply || parsed.summary || 'Focus on one task at a time.',
       updatedBlocks: parsed.updatedBlocks && typeof parsed.updatedBlocks === 'object' ? parsed.updatedBlocks : null,
+      borrowTime: parsed.borrowTime && typeof parsed.borrowTime === 'object' ? parsed.borrowTime : null,
       queues: parsed.queues || {}
     });
   } catch (err) {

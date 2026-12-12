@@ -798,3 +798,61 @@ now/* =========================================
     font-weight: 700;
     cursor: pointer;
 }
+
+.sched-debt-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 107, 53, 0.12);
+    border: 1px solid rgba(255, 107, 53, 0.4);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    color: #fdba74;
+}
+
+.sched-account-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+}
+
+.sched-acc-pill {
+    background: #222;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.sched-acc-pill.active {
+    background: var(--block-color, #b047ff);
+    color: #000;
+    border-color: var(--block-color, #b047ff);
+    font-weight: 700;
+}
+
+.sched-num-input {
+    width: 48px;
+    background: #242424;
+    color: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.sched-num-input::-webkit-inner-spin-button,
+.sched-num-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

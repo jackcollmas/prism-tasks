@@ -839,6 +839,7 @@ function render() {
                     ${currentTab !== 'archive' ? `<button class="action-btn btn-note ${todo.taskNote ? 'has-note' : ''}" onclick="openNoteEditor('${todo.id}'${ownerArg})" title="${todo.taskNote ? 'Edit note' : 'Add note'}">
                         <i class="fa-solid fa-note-sticky"></i>
                     </button>` : ''}
+                    ${currentTab === 'normal' && profiles.length > 1 ? `<div style="position:relative;display:inline-block;"><button class="action-btn" onclick="event.stopPropagation(); const m=this.nextElementSibling; document.querySelectorAll('.move-prof-menu').forEach(x=>{if(x!==m)x.style.display='none'}); m.style.display=m.style.display==='block'?'none':'block';" title="Move to another account"><i class="fa-solid fa-arrow-right-arrow-left"></i></button><div class="move-prof-menu" style="display:none;position:absolute;right:0;top:100%;z-index:200;background:#1e1e1e;border:1px solid var(--border-color);border-radius:8px;min-width:150px;padding:4px;box-shadow:0 8px 20px rgba(0,0,0,0.5);">${profiles.filter(p => p.id !== activeProfileId).map(p => `<button onclick="moveTaskToProfile('${todo.id}', '${escapeHtml(p.id)}')" style="display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--text-main);padding:6px 10px;font-family:'Space Mono',monospace;font-size:0.75rem;border-radius:6px;cursor:pointer;" onmouseover="this.style.background='#2a2a2a'" onmouseout="this.style.background='transparent'">${escapeHtml(p.name)}</button>`).join('')}</div></div>` : ''}
                     ${currentTab !== 'archive' ? `<button class="action-btn btn-edit" onclick="openEdit('${todo.id}'${ownerArg})" title="Edit">
                         <i class="fa-solid fa-pen"></i>
                     </button>` : ''}
@@ -2484,6 +2485,8 @@ function renderProfileDropdown() {
             editingProfileId = profId;
             profileModalTitle.innerHTML = '<i class="fa-solid fa-pen" style="color: var(--theme-blue);"></i> Rename Account';
             profileNameInput.value = target.name;
+            const profileBlockSelect = document.getElementById('profileBlockSelect');
+            if (profileBlockSelect) profileBlockSelect.value = target.blockId != null ? String(target.blockId) : '';
             profileDropdown.classList.remove('show');
             profileModal.classList.add('show');
             setTimeout(() => profileNameInput.focus(), 100);
@@ -2610,6 +2613,8 @@ if (openNewProfileModalBtn) {
         editingProfileId = null;
         profileModalTitle.innerHTML = '<i class="fa-solid fa-circle-user" style="color: var(--theme-blue);"></i> New Account';
         profileNameInput.value = '';
+        const profileBlockSelect = document.getElementById('profileBlockSelect');
+        if (profileBlockSelect) profileBlockSelect.value = '';
         profileDropdown.classList.remove('show');
         profileModal.classList.add('show');
         setTimeout(() => profileNameInput.focus(), 100);
@@ -2628,15 +2633,19 @@ if (saveProfileBtn) {
         const name = profileNameInput.value.trim();
         if (!name) return;
 
+        const profileBlockSelect = document.getElementById('profileBlockSelect');
+        const blockId = profileBlockSelect && profileBlockSelect.value !== '' ? Number(profileBlockSelect.value) : null;
+
         if (editingProfileId) {
             const prof = profiles.find(p => p.id === editingProfileId);
             if (prof) {
                 prof.name = name;
+                prof.blockId = blockId;
                 localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(profiles));
             }
         } else {
             const newId = 'prof_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 4);
-            profiles.push({ id: newId, name });
+            profiles.push({ id: newId, name, blockId });
             localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(profiles));
             switchProfile(newId);
         }
@@ -2796,3 +2805,18 @@ window.addEventListener('focus', () => { if (generateRecurringInstances()) rende
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden && generateRecurringInstances()) render();
 });
+
+
+window.moveTaskToProfile = function(taskId, targetProfileId) {
+    if (!targetProfileId || targetProfileId === activeProfileId) return;
+    const idx = todos.findIndex(t => String(t.id) === String(taskId));
+    if (idx === -1) return;
+    const [task] = todos.splice(idx, 1);
+    saveTodos();
+
+    const targetKey = getProfileKey(STORAGE_KEY, targetProfileId);
+    const targetList = JSON.parse(localStorage.getItem(targetKey)) || [];
+    targetList.unshift(task);
+    localStorage.setItem(targetKey, JSON.stringify(targetList));
+    render();
+};

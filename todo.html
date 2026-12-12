@@ -308,8 +308,15 @@
     <div id="profileModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 440px;">
             <h3 id="profileModalTitle"><i class="fa-solid fa-circle-user" style="color: var(--theme-blue);"></i> New Account</h3>
-            <div style="margin: 20px 0;">
+            <div style="margin: 20px 0; display: flex; flex-direction: column; gap: 10px;">
                 <input type="text" id="profileNameInput" placeholder="Account name (e.g. Work, Me, Client X)" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-size: 1rem; outline: none; box-sizing: border-box;">
+                <select id="profileBlockSelect" title="Schedule Block" style="width: 100%; background: #2a2a2a; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-family: 'Space Mono', monospace; font-size: 0.85rem; outline: none; box-sizing: border-box;">
+                    <option value="">No Schedule Block</option>
+                    <option value="0">B1 · Learn (3 AM – 7 AM)</option>
+                    <option value="1">B2 · Code (7 AM – 1 PM)</option>
+                    <option value="2">B3 · Updates (1 PM – 7 PM)</option>
+                    <option value="3">B4 · Edit Videos (7 PM – 12 AM)</option>
+                </select>
             </div>
             <div class="modal-actions">
                 <button id="cancelProfileBtn" class="modal-btn cancel">Cancel</button>
