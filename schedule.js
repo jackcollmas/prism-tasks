@@ -213,20 +213,30 @@
             .sort((a, b) => (pOrder[a.priority] ?? 2) - (pOrder[b.priority] ?? 2));
     }
 
-    function getAiTaskForItem(item, aiCache) {
+    function getAiTaskForItem(item, aiCache, blockId) {
         const q = aiCache.queues?.[item.id];
-        if (!Array.isArray(q) || q.length === 0) return { current: null, upcoming: null };
-
-        const resolved = [];
-        for (const entry of q) {
-            const open = getOpenTasksForProfile(entry.profileId);
-            const found = open.find(t => String(t.id) === String(entry.taskId));
-            if (found) {
-                const prof = profiles.find(p => p.id === entry.profileId);
-                resolved.push({ task: found, profileId: entry.profileId, profileName: prof?.name || '', reason: entry.reason || '' });
+        if (Array.isArray(q) && q.length > 0) {
+            const resolved = [];
+            for (const entry of q) {
+                const open = getOpenTasksForProfile(entry.profileId);
+                const found = open.find(t => String(t.id) === String(entry.taskId));
+                if (found) {
+                    const prof = profiles.find(p => p.id === entry.profileId);
+                    resolved.push({ task: found, profileId: entry.profileId, profileName: prof?.name || '', reason: entry.reason || '' });
+                }
             }
+            if (resolved.length > 0) return { current: resolved[0] || null, upcoming: resolved[1] || null };
         }
-        return { current: resolved[0] || null, upcoming: resolved[1] || null };
+
+        // Fallback: if AI didn't fill this slot, pull top tasks from accounts assigned to this block
+        const assigned = profiles.filter(p => p.blockId === blockId);
+        const fallback = [];
+        assigned.forEach(p => {
+            getOpenTasksForProfile(p.id).forEach(t => {
+                fallback.push({ task: t, profileId: p.id, profileName: p.name, reason: 'Top priority in block account' });
+            });
+        });
+        return { current: fallback[0] || null, upcoming: fallback[1] || null };
     }
 
     function completeTaskInProfile(profileId, taskId) {
@@ -481,7 +491,7 @@
                         </div>
                     `;
                 }
-                const { current, upcoming } = getAiTaskForItem(item, aiCache);
+                const { current, upcoming } = getAiTaskForItem(item, aiCache, b.id);
                 return `
                     <div class="sched-hour-ai-box state-${slotState}">
                         <div class="sched-hour-row">
@@ -520,7 +530,10 @@
                     ${['home', 'work', 'church'].map(m =>
                         `<button class="sched-mode-btn ${mode === m ? 'active' : ''}" data-mode="${m}">${m.toUpperCase()}</button>`
                     ).join('')}
-                    <button id="toggleBorrowBtn" class="sched-prism-toggle" style="margin-left:auto;border-color:rgba(255,107,53,0.45);color:#fdba74;background:rgba(255,107,53,0.12);">
+                    <button id="resetSchedBtn" class="sched-prism-toggle" style="margin-left:auto;border-color:rgba(239,68,68,0.45);color:#fca5a5;background:rgba(239,68,68,0.12);" title="Reset AI fills & blocks to default">
+                        ↺ Reset
+                    </button>
+                    <button id="toggleBorrowBtn" class="sched-prism-toggle" style="border-color:rgba(255,107,53,0.45);color:#fdba74;background:rgba(255,107,53,0.12);">
                         ⇄ Borrow
                     </button>
                     <button id="togglePrismChatBtn" class="sched-prism-toggle">
@@ -633,6 +646,11 @@
             btn.addEventListener('click', () => skipAiItem(btn.dataset.aiSkip, btn.dataset.task));
         });
 
+        document.getElementById('resetSchedBtn')?.addEventListener('click', () => {
+            localStorage.removeItem(AI_CACHE_KEY);
+            localStorage.removeItem(DATA_KEY);
+            window.renderScheduleView();
+        });
         document.getElementById('toggleBorrowBtn')?.addEventListener('click', () => {
             showBorrowForm = !showBorrowForm;
             window.renderScheduleView();
