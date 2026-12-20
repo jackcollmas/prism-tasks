@@ -159,3 +159,83 @@
         console.log('[sync] modal opened, display =', modal.style.display);
     });
 })();
+
+
+    // ==========================================
+    // AUTO-SYNC (Auto-Pull on load + Auto-Push on change)
+    // ==========================================
+    let autoPushTimer = null;
+    let isRestoring = false;
+
+    function getLocalHash() {
+        const data = collectPrismData();
+        const sorted = Object.keys(data).sort().map(k => `${k}:${data[k]}`).join('|');
+        return sorted;
+    }
+
+    async function autoPush() {
+        const pin = localStorage.getItem(PIN_KEY);
+        if (!pin || isRestoring) return;
+        try {
+            const payload = collectPrismData();
+            const res = await fetch('/api/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-sync-pin': pin },
+                body: JSON.stringify({ data: payload })
+            });
+            if (res.ok) {
+                console.log('[sync] auto-pushed', Object.keys(payload).length, 'keys');
+            }
+        } catch (err) {
+            console.warn('[sync] auto-push failed:', err.message);
+        }
+    }
+
+    function scheduleAutoPush() {
+        if (isRestoring || !localStorage.getItem(PIN_KEY)) return;
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(autoPush, 2000);
+    }
+
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    const origRemoveItem = localStorage.removeItem.bind(localStorage);
+
+    localStorage.setItem = function (key, value) {
+        origSetItem(key, value);
+        if (key && key.startsWith('prism_') && key !== PIN_KEY) {
+            scheduleAutoPush();
+        }
+    };
+
+    localStorage.removeItem = function (key) {
+        origRemoveItem(key);
+        if (key && key.startsWith('prism_') && key !== PIN_KEY) {
+            scheduleAutoPush();
+        }
+    };
+
+    async function autoPullOnLoad() {
+        const pin = localStorage.getItem(PIN_KEY);
+        if (!pin) return;
+        try {
+            const res = await fetch('/api/sync', {
+                method: 'GET',
+                headers: { 'x-sync-pin': pin }
+            });
+            if (!res.ok) return;
+            const json = await res.json();
+            if (!json.data) return;
+
+            const cloudSorted = Object.keys(json.data).sort().map(k => `${k}:${json.data[k]}`).join('|');
+            if (cloudSorted && cloudSorted !== getLocalHash()) {
+                console.log('[sync] cloud data differs, auto-pulling & reloading...');
+                isRestoring = true;
+                restorePrismData(json.data);
+                location.reload();
+            }
+        } catch (err) {
+            console.warn('[sync] auto-pull failed:', err.message);
+        }
+    }
+
+    autoPullOnLoad();
