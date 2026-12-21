@@ -1,8 +1,8 @@
 // ==========================================
 // CLOUD SYNC (Upstash Redis via /api/sync)
 // ==========================================
+const PIN_KEY = 'prism_sync_pin';
 (() => {
-    const PIN_KEY = 'prism_sync_pin';
     const syncBtn = document.getElementById('cloudSyncBtn');
     console.log('[sync] init, cloudSyncBtn =', syncBtn);
     if (!syncBtn) return;
@@ -18,7 +18,7 @@
             <div class="modal-content" style="max-width: 420px; text-align: left;">
                 <h3 style="margin-top:0;"><i class="fa-solid fa-cloud" style="color: var(--theme-blue);"></i> Cloud Sync</h3>
                 <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 14px;">
-                    Sync all accounts, tasks, projects, notes, and your schedule across devices.
+                    Auto-syncs all accounts, tasks, projects, notes, and your schedule across devices.
                 </p>
                 <div style="margin-bottom: 14px;">
                     <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">SYNC PIN</label>
@@ -27,11 +27,8 @@
                 </div>
                 <div id="syncStatusMsg" style="font-size:0.8rem; margin-bottom:14px; display:none;"></div>
                 <div class="modal-actions" style="justify-content: space-between; gap: 8px;">
-                    <button id="syncPushBtn" class="modal-btn" style="flex:1; background: var(--theme-blue); color: #fff;">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> Push
-                    </button>
-                    <button id="syncPullBtn" class="modal-btn" style="flex:1; background: #22c55e; color: #000; font-weight:700;">
-                        <i class="fa-solid fa-cloud-arrow-down"></i> Pull
+                    <button id="syncSaveBtn" class="modal-btn" style="flex:1; background: var(--theme-blue); color: #fff; font-weight:700;">
+                        <i class="fa-solid fa-check"></i> Save &amp; Sync
                     </button>
                     <button id="syncCloseBtn" class="modal-btn cancel">Close</button>
                 </div>
@@ -53,8 +50,26 @@
             modal.style.opacity = '0';
             modal.style.pointerEvents = 'none';
         });
-        document.getElementById('syncPushBtn').addEventListener('click', () => runSync('push'));
-        document.getElementById('syncPullBtn').addEventListener('click', () => runSync('pull'));
+        document.getElementById('syncSaveBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('syncSaveBtn');
+            const pin = (document.getElementById('syncPinInput')?.value || '').trim();
+            if (!pin) {
+                setStatus('Please enter your Sync PIN.', '#ef4444');
+                return;
+            }
+            localStorage.setItem(PIN_KEY, pin);
+            btn.disabled = true;
+            setStatus('Syncing...', '#d8b4fe');
+            try {
+                await autoPullOnLoad();
+                await autoPush();
+                setStatus('Auto-sync enabled & synced!', '#22c55e');
+            } catch (err) {
+                setStatus(`Error: ${err.message}`, '#ef4444');
+            } finally {
+                btn.disabled = false;
+            }
+        });
         return modal;
     }
 
@@ -158,7 +173,6 @@
         modal.style.zIndex = '9999';
         console.log('[sync] modal opened, display =', modal.style.display);
     });
-})();
 
 
     // ==========================================
@@ -239,3 +253,4 @@
     }
 
     autoPullOnLoad();
+})();
