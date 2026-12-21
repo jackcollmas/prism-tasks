@@ -229,6 +229,10 @@ const PIN_KEY = 'prism_sync_pin';
     };
 
     async function autoPullOnLoad() {
+        if (sessionStorage.getItem('prism_just_pulled')) {
+            sessionStorage.removeItem('prism_just_pulled');
+            return;
+        }
         const pin = localStorage.getItem(PIN_KEY);
         if (!pin) return;
         try {
@@ -245,6 +249,7 @@ const PIN_KEY = 'prism_sync_pin';
                 console.log('[sync] cloud data differs, auto-pulling & reloading...');
                 isRestoring = true;
                 restorePrismData(json.data);
+                sessionStorage.setItem('prism_just_pulled', '1');
                 location.reload();
             }
         } catch (err) {
