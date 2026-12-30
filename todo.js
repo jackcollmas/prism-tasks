@@ -679,6 +679,9 @@ function render() {
                         Select All
                     </label>
                     <div style="display: flex; gap: 8px;">
+                        <button id="deleteSelectedBtn" class="action-btn" style="padding: 5px 10px; background: var(--theme-red); color: white; border-radius: 4px; font-size: 0.8rem;" title="Delete visible completed tasks (or selected)">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </button>
                         <button id="archiveSelectedBtn" class="action-btn" style="padding: 5px 10px; background: #3a3a3a; color: white; border-radius: 4px; font-size: 0.8rem;" title="Archive visible completed tasks (or selected)">
                             <i class="fa-solid fa-box-archive"></i> Archive
                         </button>
@@ -697,6 +700,38 @@ function render() {
                         selectedTaskIds.clear();
                     }
                     render();
+                });
+
+                const deleteSelectedBtn = actionsBar.querySelector('#deleteSelectedBtn');
+                deleteSelectedBtn.addEventListener('click', () => {
+                    const toDelete = selectedTaskIds.size > 0
+                        ? filteredTodos.filter(t => selectedTaskIds.has(t.id))
+                        : filteredTodos;
+                    if (toDelete.length === 0) return;
+
+                    const byProf = {};
+                    toDelete.forEach(t => {
+                        const pid = t._profileId || activeProfileId;
+                        if (!byProf[pid]) byProf[pid] = [];
+                        byProf[pid].push(t);
+                    });
+
+                    Object.entries(byProf).forEach(([pid, items]) => {
+                        const ids = new Set(items.map(x => x.id));
+                        if (pid === activeProfileId) {
+                            todos = todos.filter(t => !ids.has(t.id));
+                            saveTodos();
+                        } else {
+                            const sKey = getProfileKey(STORAGE_KEY, pid);
+                            const pTodos = JSON.parse(localStorage.getItem(sKey)) || [];
+                            localStorage.setItem(sKey, JSON.stringify(pTodos.filter(t => !ids.has(t.id))));
+                        }
+                    });
+
+                    selectedTaskIds.clear();
+                    if (typeof logActivity === 'function') logActivity('DELETE', `${toDelete.length} tasks`);
+                    render();
+                    if (typeof updateProjectDropdown === 'function') updateProjectDropdown();
                 });
 
                 const archiveSelectedBtn = actionsBar.querySelector('#archiveSelectedBtn');
