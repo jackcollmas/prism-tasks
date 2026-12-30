@@ -187,9 +187,32 @@ const PIN_KEY = 'prism_sync_pin';
         return sorted;
     }
 
+    function setCloudBadge(state) {
+        if (!syncBtn) return;
+        syncBtn.style.position = 'relative';
+        let dot = syncBtn.querySelector('.sync-dot');
+        if (!dot) {
+            dot = document.createElement('span');
+            dot.className = 'sync-dot';
+            dot.style.cssText = 'position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;pointer-events:none;';
+            syncBtn.appendChild(dot);
+        }
+        if (state === 'syncing') {
+            dot.style.background = '#f59e0b';
+            syncBtn.title = 'Cloud Sync: Syncing...';
+        } else if (state === 'synced') {
+            dot.style.background = '#22c55e';
+            syncBtn.title = 'Cloud Sync: Synced ✓';
+        } else if (state === 'error') {
+            dot.style.background = '#ef4444';
+            syncBtn.title = 'Cloud Sync: Error';
+        }
+    }
+
     async function autoPush() {
         const pin = localStorage.getItem(PIN_KEY);
         if (!pin || isRestoring) return;
+        setCloudBadge('syncing');
         try {
             const payload = collectPrismData();
             const res = await fetch('/api/sync', {
@@ -199,14 +222,19 @@ const PIN_KEY = 'prism_sync_pin';
             });
             if (res.ok) {
                 console.log('[sync] auto-pushed', Object.keys(payload).length, 'keys');
+                setCloudBadge('synced');
+            } else {
+                setCloudBadge('error');
             }
         } catch (err) {
             console.warn('[sync] auto-push failed:', err.message);
+            setCloudBadge('error');
         }
     }
 
     function scheduleAutoPush() {
         if (isRestoring || !localStorage.getItem(PIN_KEY)) return;
+        setCloudBadge('syncing');
         clearTimeout(autoPushTimer);
         autoPushTimer = setTimeout(autoPush, 2000);
     }
@@ -251,6 +279,8 @@ const PIN_KEY = 'prism_sync_pin';
                 restorePrismData(json.data);
                 sessionStorage.setItem('prism_just_pulled', '1');
                 location.reload();
+            } else {
+                setCloudBadge('synced');
             }
         } catch (err) {
             console.warn('[sync] auto-pull failed:', err.message);
