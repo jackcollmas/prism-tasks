@@ -708,14 +708,30 @@ function render() {
                     console.log('[archive] toArchive:', toArchive.length);
                     if (toArchive.length === 0) return;
                     
-                    const toArchiveIds = new Set(toArchive.map(t => t.id));
-                    
-                    archiveTodos = [...toArchive, ...archiveTodos];
-                    todos = todos.filter(t => !toArchiveIds.has(t.id));
-                    
+                    const byProf = {};
+                    toArchive.forEach(t => {
+                        const pid = t._profileId || activeProfileId;
+                        if (!byProf[pid]) byProf[pid] = [];
+                        byProf[pid].push(t);
+                    });
+
+                    Object.entries(byProf).forEach(([pid, items]) => {
+                        const ids = new Set(items.map(x => x.id));
+                        if (pid === activeProfileId) {
+                            archiveTodos = [...items, ...archiveTodos];
+                            todos = todos.filter(t => !ids.has(t.id));
+                            saveTodos();
+                            saveArchive();
+                        } else {
+                            const sKey = getProfileKey(STORAGE_KEY, pid);
+                            const aKey = getProfileKey(ARCHIVE_KEY, pid);
+                            const pTodos = JSON.parse(localStorage.getItem(sKey)) || [];
+                            const pArch = JSON.parse(localStorage.getItem(aKey)) || [];
+                            localStorage.setItem(aKey, JSON.stringify([...items, ...pArch]));
+                            localStorage.setItem(sKey, JSON.stringify(pTodos.filter(t => !ids.has(t.id))));
+                        }
+                    });
                     selectedTaskIds.clear();
-                    saveTodos();
-                    saveArchive();
                     if (typeof logActivity === 'function') logActivity('ARCHIVE', `${toArchive.length} tasks`);
                     render();
                     if (typeof updateProjectDropdown === 'function') updateProjectDropdown();
