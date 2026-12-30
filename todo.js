@@ -702,10 +702,10 @@ function render() {
                 const archiveSelectedBtn = actionsBar.querySelector('#archiveSelectedBtn');
                 archiveSelectedBtn.addEventListener('click', () => {
                     const toArchive = selectedTaskIds.size > 0 
-                        ? todos.filter(t => selectedTaskIds.has(t.id))
+                        ? filteredTodos.filter(t => selectedTaskIds.has(t.id))
                         : filteredTodos; // if none selected, archive all currently visible in this filter
                         
-                    if(toArchive.length === 0) return;
+                    if (toArchive.length === 0) return;
                     
                     const toArchiveIds = new Set(toArchive.map(t => t.id));
                     
@@ -715,9 +715,9 @@ function render() {
                     selectedTaskIds.clear();
                     saveTodos();
                     saveArchive();
-                    logActivity('ARCHIVE', `${toArchive.length} tasks`);
+                    if (typeof logActivity === 'function') logActivity('ARCHIVE', `${toArchive.length} tasks`);
                     render();
-                    updateProjectDropdown();
+                    if (typeof updateProjectDropdown === 'function') updateProjectDropdown();
                 });
 
                 const copySelectedBtn = actionsBar.querySelector('#copySelectedBtn');
