@@ -701,10 +701,11 @@ function render() {
 
                 const archiveSelectedBtn = actionsBar.querySelector('#archiveSelectedBtn');
                 archiveSelectedBtn.addEventListener('click', () => {
+                    console.log('[archive] clicked, selected:', selectedTaskIds.size, 'filtered:', filteredTodos.length);
                     const toArchive = selectedTaskIds.size > 0 
                         ? filteredTodos.filter(t => selectedTaskIds.has(t.id))
                         : filteredTodos; // if none selected, archive all currently visible in this filter
-                        
+                    console.log('[archive] toArchive:', toArchive.length);
                     if (toArchive.length === 0) return;
                     
                     const toArchiveIds = new Set(toArchive.map(t => t.id));
