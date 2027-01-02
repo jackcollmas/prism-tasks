@@ -63,10 +63,14 @@ const PIN_KEY = 'prism_sync_pin';
             localStorage.setItem(PIN_KEY, pin);
             btn.disabled = true;
             setStatus('Pushing to cloud...', '#d8b4fe');
+            setCloudBadge('syncing');
             try {
                 await autoPush();
+                localStorage.removeItem('prism_sync_dirty');
+                setCloudBadge('synced');
                 setStatus('Pushed to cloud!', '#22c55e');
             } catch (err) {
+                setCloudBadge('error');
                 setStatus(`Error: ${err.message}`, '#ef4444');
             } finally {
                 btn.disabled = false;
@@ -229,13 +233,16 @@ const PIN_KEY = 'prism_sync_pin';
         }
         if (state === 'syncing') {
             dot.style.background = '#f59e0b';
-            syncBtn.title = 'Cloud Sync: Syncing...';
+            syncBtn.title = 'Cloud Sync: Pushing...';
         } else if (state === 'synced') {
             dot.style.background = '#22c55e';
-            syncBtn.title = 'Cloud Sync: Synced ✓';
-        } else if (state === 'error') {
+            syncBtn.title = 'Cloud Sync: All changes pushed ✓';
+        } else if (state === 'unsaved') {
             dot.style.background = '#ef4444';
-            syncBtn.title = 'Cloud Sync: Error';
+            syncBtn.title = 'Cloud Sync: Unsaved local changes';
+        } else if (state === 'error') {
+            dot.style.background = '#b047ff';
+            syncBtn.title = 'Cloud Sync: Push failed';
         }
     }
 
@@ -274,10 +281,18 @@ const PIN_KEY = 'prism_sync_pin';
 
     localStorage.setItem = function (key, value) {
         origSetItem(key, value);
+        if (key && key.startsWith('prism_') && key !== PIN_KEY && key !== 'prism_sync_dirty') {
+            origSetItem('prism_sync_dirty', '1');
+            setCloudBadge('unsaved');
+        }
     };
 
     localStorage.removeItem = function (key) {
         origRemoveItem(key);
+        if (key && key.startsWith('prism_') && key !== PIN_KEY && key !== 'prism_sync_dirty') {
+            origSetItem('prism_sync_dirty', '1');
+            setCloudBadge('unsaved');
+        }
     };
 
     async function autoPullOnLoad() {
@@ -311,6 +326,5 @@ const PIN_KEY = 'prism_sync_pin';
         }
     }
 
-    // Auto-pull and auto-push disabled to protect localStorage from overwrites.
-    // localStorage is the source of truth; use the Cloud Sync modal if you want to sync manually.
+    setCloudBadge(localStorage.getItem('prism_sync_dirty') ? 'unsaved' : 'synced');
 })();
