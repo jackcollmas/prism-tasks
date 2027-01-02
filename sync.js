@@ -28,7 +28,10 @@ const PIN_KEY = 'prism_sync_pin';
                 <div id="syncStatusMsg" style="font-size:0.8rem; margin-bottom:14px; display:none;"></div>
                 <div class="modal-actions" style="justify-content: space-between; gap: 8px;">
                     <button id="syncSaveBtn" class="modal-btn" style="flex:1; background: var(--theme-blue); color: #fff; font-weight:700;">
-                        <i class="fa-solid fa-check"></i> Save &amp; Sync
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Push
+                    </button>
+                    <button id="syncPullBtn" class="modal-btn" style="flex:1; background: #22c55e; color: #000; font-weight:700;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Pull
                     </button>
                     <button id="syncCloseBtn" class="modal-btn cancel">Close</button>
                 </div>
@@ -59,11 +62,38 @@ const PIN_KEY = 'prism_sync_pin';
             }
             localStorage.setItem(PIN_KEY, pin);
             btn.disabled = true;
-            setStatus('Syncing...', '#d8b4fe');
+            setStatus('Pushing to cloud...', '#d8b4fe');
             try {
-                await autoPullOnLoad();
                 await autoPush();
-                setStatus('Auto-sync enabled & synced!', '#22c55e');
+                setStatus('Pushed to cloud!', '#22c55e');
+            } catch (err) {
+                setStatus(`Error: ${err.message}`, '#ef4444');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        document.getElementById('syncPullBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('syncPullBtn');
+            const pin = (document.getElementById('syncPinInput')?.value || '').trim();
+            if (!pin) {
+                setStatus('Please enter your Sync PIN.', '#ef4444');
+                return;
+            }
+            localStorage.setItem(PIN_KEY, pin);
+            btn.disabled = true;
+            setStatus('Pulling from cloud...', '#d8b4fe');
+            try {
+                const res = await fetch('/api/sync', { method: 'GET', headers: { 'x-sync-pin': pin } });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Pull failed');
+                if (!json.data) {
+                    setStatus('No cloud backup found.', '#f59e0b');
+                    return;
+                }
+                isRestoring = true;
+                restorePrismData(json.data);
+                setStatus('Pulled! Reloading...', '#22c55e');
+                setTimeout(() => location.reload(), 400);
             } catch (err) {
                 setStatus(`Error: ${err.message}`, '#ef4444');
             } finally {
@@ -244,16 +274,10 @@ const PIN_KEY = 'prism_sync_pin';
 
     localStorage.setItem = function (key, value) {
         origSetItem(key, value);
-        if (key && key.startsWith('prism_') && key !== PIN_KEY) {
-            scheduleAutoPush();
-        }
     };
 
     localStorage.removeItem = function (key) {
         origRemoveItem(key);
-        if (key && key.startsWith('prism_') && key !== PIN_KEY) {
-            scheduleAutoPush();
-        }
     };
 
     async function autoPullOnLoad() {
@@ -287,5 +311,6 @@ const PIN_KEY = 'prism_sync_pin';
         }
     }
 
-    autoPullOnLoad();
+    // Auto-pull and auto-push disabled to protect localStorage from overwrites.
+    // localStorage is the source of truth; use the Cloud Sync modal if you want to sync manually.
 })();
